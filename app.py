@@ -47,9 +47,67 @@ def save_image(f):
 def authorized():
     return ADMIN_KEY != "change-me" and request.headers.get("X-Admin-Key","") == ADMIN_KEY
 
+
 @app.get("/")
 def home():
-    return jsonify(name="Qayes Online Shop API",status="running",currency="BDT")
+    return """
+    <!DOCTYPE html>
+    <html lang="bn">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <title>Qayes Online Shop</title>
+      <style>
+        body{font-family:Arial,sans-serif;margin:0;background:#f4f5f7}
+        header{background:#087b48;color:white;padding:22px;text-align:center}
+        .search{padding:15px}
+        input{width:90%;padding:12px;border:1px solid #ddd;border-radius:8px}
+        .products{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:12px}
+        .card{background:white;border-radius:10px;padding:10px}
+        .card img{width:100%;height:130px;object-fit:contain}
+        .price{color:#087b48;font-weight:bold}
+        button{background:#087b48;color:white;border:0;padding:10px;border-radius:6px}
+      </style>
+    </head>
+    <body>
+      <header>
+        <h2>Qayes Online Shop</h2>
+        <p>আপনার পছন্দের পণ্য, সেরা দামে</p>
+      </header>
+      <div class="search">
+        <input id="search" placeholder="পণ্য খুঁজুন..." oninput="showProducts()">
+      </div>
+      <div class="products" id="products">পণ্য লোড হচ্ছে...</div>
+      <script>
+        let items=[];
+        async function loadProducts(){
+          try{
+            const r=await fetch('/api/v1/products');
+            const d=await r.json();
+            items=d.items||[];
+            showProducts();
+          }catch(e){
+            document.getElementById('products').innerText='পণ্য লোড হয়নি';
+          }
+        }
+        function showProducts(){
+          const q=document.getElementById('search').value.toLowerCase();
+          const list=items.filter(p=>(p.name||'').toLowerCase().includes(q));
+          document.getElementById('products').innerHTML=list.length?list.map(p=>`
+            <div class="card">
+              <img src="${p.image_url||''}" onerror="this.style.display='none'">
+              <h3>${p.name||''}</h3>
+              <p>${p.description||''}</p>
+              <p class="price">৳${p.price_bdt||0}</p>
+              <p>স্টক: ${p.stock||0}</p>
+              <button onclick="alert('অর্ডার ব্যবস্থা পরের ধাপে চালু হবে')">বিস্তারিত</button>
+            </div>`).join(''):'কোনো পণ্য পাওয়া যায়নি';
+        }
+        loadProducts();
+      </script>
+    </body>
+    </html>
+    """
 
 @app.get("/health")
 def health():
