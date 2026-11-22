@@ -100,7 +100,7 @@ def home():
               <p>${p.description||''}</p>
               <p class="price">৳${p.price_bdt||0}</p>
               <p>স্টক: ${p.stock||0}</p>
-              <button onclick="alert('অর্ডার ব্যবস্থা পরের ধাপে চালু হবে')">বিস্তারিত</button>
+            <a href="/order/${p.id}">অর্ডার করুন</a>
             </div>`).join(''):'কোনো পণ্য পাওয়া যায়নি';
         }
         loadProducts();
