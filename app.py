@@ -229,6 +229,77 @@ label{display:block;margin:10px 0 5px}button{background:#111;color:white;border:
 </html>"""
     return render_template_string(html,msg=msg,key=key,s=s,rows=rows)
 
+@app.route("/order/<int:pid>", methods=["GET", "POST"])
+def order_product(pid):
+    with db() as c:
+        c.execute("""
+        CREATE TABLE IF NOT EXISTS orders (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            product_id INTEGER,
+            customer_name TEXT,
+            phone TEXT,
+            address TEXT,
+            quantity INTEGER,
+            total REAL,
+            payment_method TEXT,
+            status TEXT DEFAULT 'Pending'
+        )
+        """)
+        p = c.execute(
+            "SELECT * FROM products WHERE id=? AND active=1",
+            (pid,)
+        ).fetchone()
+
+        if not p:
+            return "পণ্য পাওয়া যায়নি"
+
+        if request.method == "POST":
+            name = request.form.get("name", "").strip()
+            phone = request.form.get("phone", "").strip()
+            address = request.form.get("address", "").strip()
+
+            try:
+                qty = int(request.form.get("quantity", "1"))
+            except ValueError:
+                return "সঠিক পরিমাণ দিন"
+
+            if not name or not phone or not address or qty < 1:
+                return "সব তথ্য সঠিকভাবে পূরণ করুন"
+
+            if qty > p["stock"]:
+                return "পর্যাপ্ত স্টক নেই"
+
+            total = p["price_bdt"] * qty
+
+            c.execute("""
+                INSERT INTO orders
+                (product_id, customer_name, phone, address,
+                 quantity, total, payment_method)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+            """, (pid, name, phone, address, qty, total,
+                  "Cash on Delivery"))
+
+            c.execute(
+                "UPDATE products SET stock=stock-? WHERE id=?",
+                (qty, pid)
+            )
+
+            return "আপনার অর্ডার গ্রহণ করা হয়েছে। ধন্যবাদ!"
+
+    return render_template_string("""
+    <h2>Qayes Online Shop</h2>
+    <h3>অর্ডার করুন: {{p['name']}}</h3>
+    <p>দাম: ৳{{p['price_bdt']}}</p>
+    <form method="post">
+      নাম: <input name="name" required><br><br>
+      মোবাইল: <input name="phone" required><br><br>
+      ঠিকানা: <textarea name="address" required></textarea><br><br>
+      পরিমাণ: <input name="quantity" type="number"
+      min="1" max="{{p['stock']}}" value="1" required><br><br>
+      <button type="submit">অর্ডার নিশ্চিত করুন</button>
+    </form>
+    """, p=p)
+
 init()
 if __name__=="__main__":
     app.run(host="0.0.0.0",port=int(os.environ.get("PORT","10000")))
