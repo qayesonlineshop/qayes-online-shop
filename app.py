@@ -213,6 +213,12 @@ def admin():
     s = settings()
     with db() as c:
         rows = c.execute("SELECT * FROM products WHERE active=1 ORDER BY id DESC").fetchall()
+        orders = c.execute("""
+SELECT orders.*, products.name AS product_name
+FROM orders
+LEFT JOIN products ON products.id = orders.product_id
+ORDER BY orders.id DESC
+""").fetchall()
     html = r"""<!doctype html><html lang="bn"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Qayes Admin</title>
 <style>body{font-family:Arial;background:#f3f5f7;padding:14px}.box{background:white;padding:16px;border-radius:12px;margin:12px 0}
