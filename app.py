@@ -16,6 +16,7 @@ app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
 DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
 ADMIN_KEY = os.environ.get("ADMIN_KEY", "change-me")
 ALLOWED = {"jpg", "jpeg", "png", "webp", "gif"}
+ORDER_STATUSES = {"Pending", "Confirmed", "Delivered", "Cancelled"}
 
 
 def db():
@@ -210,24 +211,51 @@ def admin():
                 msg = "পণ্য যোগ হয়েছে।"
             except (ValueError, TypeError) as e:
                 msg = str(e)
+        elif action == "order_status":
+            try:
+                order_id = int(request.form.get("order_id", "0"))
+                status = request.form.get("status", "")
+                if status not in ORDER_STATUSES:
+                    raise ValueError("ভুল অর্ডার স্ট্যাটাস।")
+                with db() as c:
+                    c.execute("UPDATE orders SET status=%s WHERE id=%s",
+                              (status, order_id))
+                msg = "অর্ডারের স্ট্যাটাস পরিবর্তন হয়েছে।"
+            except (ValueError, TypeError):
+                msg = "অর্ডারের তথ্য সঠিক নয়।"
+
     s = settings()
     with db() as c:
         rows = c.execute("SELECT * FROM products WHERE active=1 ORDER BY id DESC").fetchall()
         orders = c.execute("""
-SELECT orders.*, products.name AS product_name
-FROM orders
-LEFT JOIN products ON products.id = orders.product_id
-ORDER BY orders.id DESC
-""").fetchall()
+            SELECT orders.*, products.name AS product_name
+            FROM orders
+            LEFT JOIN products ON products.id = orders.product_id
+            ORDER BY orders.id DESC
+        """).fetchall()
+
     html = r"""<!doctype html><html lang="bn"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Qayes Admin</title>
-<style>body{font-family:Arial;background:#f3f5f7;padding:14px}.box{background:white;padding:16px;border-radius:12px;margin:12px 0}
-input,textarea{box-sizing:border-box;width:100%;padding:11px;border:1px solid #bbb;border-radius:6px}
-label{display:block;margin:10px 0 5px}button{background:#111;color:white;border:0;padding:11px;border-radius:7px;margin-top:10px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.check{display:flex;align-items:center;gap:8px}
-.check input{width:auto}.msg{background:#e4f6e7;padding:10px}.item{border-top:1px solid #ddd;padding:12px 0}
-.item img{width:110px;height:110px;object-fit:contain}</style>
-<h2>Qayes Online Shop — Admin</h2>{% if msg %}<p class="msg">{{msg}}</p>{% endif %}
+<style>
+body{font-family:Arial;background:#f3f5f7;padding:14px;color:#222}
+.box{background:white;padding:16px;border-radius:12px;margin:12px 0}
+input,textarea,select{box-sizing:border-box;width:100%;padding:11px;border:1px solid #bbb;border-radius:6px}
+label{display:block;margin:10px 0 5px}
+button{background:#111;color:white;border:0;padding:11px;border-radius:7px;margin-top:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.check{display:flex;align-items:center;gap:8px}.check input{width:auto}
+.msg{background:#e4f6e7;padding:10px;border-radius:6px}
+.item{border-top:1px solid #ddd;padding:12px 0}
+.item img{width:110px;height:110px;object-fit:contain}
+.order{border-top:1px solid #ddd;padding:14px 0;overflow-wrap:anywhere}
+.order p{margin:7px 0;line-height:1.45}
+.small{color:#666;font-size:13px}
+.status-form{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
+.status-form button{margin:0}
+@media(max-width:420px){body{padding:8px}.box{padding:12px}.status-form{grid-template-columns:1fr}}
+</style>
+<h2>Qayes Online Shop — Admin</h2>
+{% if msg %}<p class="msg">{{msg}}</p>{% endif %}
 <div class="box"><form method="post" enctype="multipart/form-data">
 <label>Admin Key</label><input type="password" name="admin_key" value="{{key}}" required>
 <h3>Shop Settings</h3><label>Shop Name</label><input name="shop_name" value="{{s.get('shop_name','Qayes Online Shop')}}">
@@ -238,6 +266,7 @@ label{display:block;margin:10px 0 5px}button{background:#111;color:white;border:
 <label class="check"><input type="checkbox" name="nagad_enabled" {% if s.get('nagad_enabled','1')=='1' %}checked{% endif %}> Nagad</label>
 <label class="check"><input type="checkbox" name="cod_enabled" {% if s.get('cod_enabled','1')=='1' %}checked{% endif %}> Cash on Delivery</label></div>
 <button name="action" value="settings">Save Settings</button></form></div>
+
 <div class="box"><h3>Add Product</h3><form method="post" enctype="multipart/form-data">
 <input type="hidden" name="admin_key" value="{{key}}"><label>Product Name</label><input name="name" required>
 <label>Category</label><input name="category"><label>Description</label><textarea name="description"></textarea>
@@ -246,10 +275,43 @@ label{display:block;margin:10px 0 5px}button{background:#111;color:white;border:
 <label>পণ্যের ছবি</label><input type="file" name="image" accept="image/png,image/jpeg,image/webp,image/gif">
 <p>সর্বোচ্চ 5 MB · JPG, PNG, WEBP বা GIF</p><label>অথবা Image URL</label><input name="image_url">
 <button name="action" value="add">Add Product</button></form></div>
-<div class="box"><h3>Products ({{rows|length}})</h3>{% for p in rows %}<div class="item">
+
+<div class="box"><h3>Products ({{rows|length}})</h3>
+{% for p in rows %}<div class="item">
 {% if p['image_url'] %}<img src="{{p['image_url']}}"><br>{% endif %}
-<strong>{{p['name']}}</strong><br>৳{{p['price_bdt']}} · Stock: {{p['stock']}}</div>
-{% else %}No products yet{% endfor %}</div></html>"""
+<strong>{{p['name']}}</strong><br>৳{{p['price_bdt']}} · Stock: {{p['stock']}}
+</div>{% else %}No products yet{% endfor %}</div>
+
+<div class="box">
+<h3>অর্ডার তালিকা ({{orders|length}})</h3>
+{% for o in orders %}
+<div class="order">
+<strong>অর্ডার #{{o['id']}}</strong>
+<p>পণ্য: {{o['product_name'] or 'পণ্যটি আর তালিকায় নেই'}}</p>
+<p>ক্রেতার নাম: {{o['customer_name'] or '—'}}</p>
+<p>মোবাইল: {{o['phone'] or '—'}}</p>
+<p>ঠিকানা: {{o['address'] or '—'}}</p>
+<p>পরিমাণ: {{o['quantity'] or 0}} · মোট: ৳{{o['total'] or 0}}</p>
+<p>পেমেন্ট: {{o['payment_method'] or '—'}}</p>
+<p>বর্তমান স্ট্যাটাস: <strong>{{o['status'] or 'Pending'}}</strong></p>
+<p class="small">অর্ডারের সময়: {{o['created_at'].strftime('%d-%m-%Y %I:%M %p') if o['created_at'] else '—'}}</p>
+<form method="post" class="status-form">
+<input type="hidden" name="admin_key" value="{{key}}">
+<input type="hidden" name="order_id" value="{{o['id']}}">
+<div><label>স্ট্যাটাস পরিবর্তন</label>
+<select name="status">
+{% for st in ['Pending','Confirmed','Delivered','Cancelled'] %}
+<option value="{{st}}" {% if (o['status'] or 'Pending') == st %}selected{% endif %}>{{{'Pending':'Pending — অপেক্ষমাণ','Confirmed':'Confirmed — নিশ্চিত','Delivered':'Delivered — পৌঁছে দেওয়া হয়েছে','Cancelled':'Cancelled — বাতিল'}[st]}}</option>
+{% endfor %}
+</select></div>
+<button name="action" value="order_status">স্ট্যাটাস সংরক্ষণ</button>
+</form>
+</div>
+{% else %}
+<p>এখনো কোনো অর্ডার পাওয়া যায়নি।</p>
+{% endfor %}
+</div>
+</html>"""
     return render_template_string(html, msg=msg, key=key, s=s, rows=rows, orders=orders)
 
 
