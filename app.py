@@ -250,7 +250,7 @@ label{display:block;margin:10px 0 5px}button{background:#111;color:white;border:
 {% if p['image_url'] %}<img src="{{p['image_url']}}"><br>{% endif %}
 <strong>{{p['name']}}</strong><br>৳{{p['price_bdt']}} · Stock: {{p['stock']}}</div>
 {% else %}No products yet{% endfor %}</div></html>"""
-    return render_template_string(html, msg=msg, key=key, s=s, rows=rows)
+return render_template_string(html, msg=msg, key=key, s=s, rows=rows, orders=orders)
 
 
 @app.route("/order/<int:pid>", methods=["GET", "POST"])
