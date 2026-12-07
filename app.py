@@ -1,5 +1,6 @@
 import os
 import uuid
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 import psycopg
@@ -328,9 +329,9 @@ def order_product(pid):
         setting_rows = c.execute("SELECT key,value FROM settings").fetchall()
         s = {r["key"]: r["value"] for r in setting_rows}
         try:
-            delivery_charge = max(0, float(s.get("delivery_charge_bdt", "60")))
-        except (TypeError, ValueError):
-            delivery_charge = 60
+            delivery_charge = max(Decimal("0"), Decimal(str(s.get("delivery_charge_bdt", "60"))))
+        except (InvalidOperation, TypeError, ValueError):
+            delivery_charge = Decimal("60")
 
         payment_options = []
         if s.get("card_enabled", "1") == "1":
