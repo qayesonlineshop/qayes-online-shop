@@ -39,6 +39,7 @@ def init():
             product_id BIGINT, customer_name TEXT, phone TEXT, address TEXT,
             quantity INTEGER, total NUMERIC, payment_method TEXT,
             status TEXT DEFAULT 'Pending', created_at TIMESTAMPTZ DEFAULT NOW())""")
+        c.execute("ALTER TABLE orders ADD COLUMN IF NOT EXISTS delivery_charge NUMERIC NOT NULL DEFAULT 0")
         defaults = {
             "shop_name": "Qayes Online Shop", "delivery_charge_bdt": "60",
             "card_enabled": "1", "bkash_enabled": "1",
@@ -291,8 +292,10 @@ button{background:#111;color:white;border:0;padding:11px;border-radius:7px;margi
 <p>ক্রেতার নাম: {{o['customer_name'] or '—'}}</p>
 <p>মোবাইল: {{o['phone'] or '—'}}</p>
 <p>ঠিকানা: {{o['address'] or '—'}}</p>
-<p>পরিমাণ: {{o['quantity'] or 0}} · মোট: ৳{{o['total'] or 0}}</p>
-<p>পেমেন্ট: {{o['payment_method'] or '—'}}</p>
+<p>পরিমাণ: {{o['quantity'] or 0}}</p>
+<p>ডেলিভারি চার্জ: ৳{{o['delivery_charge'] or 0}}</p>
+<p>সর্বমোট: ৳{{o['total'] or 0}}</p>
+<p>পেমেন্ট পদ্ধতি: {{o['payment_method'] or '—'}}</p>
 <p>বর্তমান স্ট্যাটাস: <strong>{{o['status'] or 'Pending'}}</strong></p>
 <p class="small">অর্ডারের সময়: {{o['created_at'].strftime('%d-%m-%Y %I:%M %p') if o['created_at'] else '—'}}</p>
 <form method="post" class="status-form">
@@ -320,33 +323,127 @@ def order_product(pid):
     with db() as c:
         p = c.execute("SELECT * FROM products WHERE id=%s AND active=1", (pid,)).fetchone()
         if not p:
-            return "পণ্য পাওয়া যায়নি"
+            return "পণ্য পাওয়া যায়নি", 404
+
+        setting_rows = c.execute("SELECT key,value FROM settings").fetchall()
+        s = {r["key"]: r["value"] for r in setting_rows}
+        try:
+            delivery_charge = max(0, float(s.get("delivery_charge_bdt", "60")))
+        except (TypeError, ValueError):
+            delivery_charge = 60
+
+        payment_options = []
+        if s.get("card_enabled", "1") == "1":
+            payment_options.append(("Card", "Card"))
+        if s.get("bkash_enabled", "1") == "1":
+            payment_options.append(("bKash", "bKash"))
+        if s.get("nagad_enabled", "1") == "1":
+            payment_options.append(("Nagad", "Nagad"))
+        if s.get("cod_enabled", "1") == "1":
+            payment_options.append(("Cash on Delivery", "Cash on Delivery"))
+
+        error = ""
         if request.method == "POST":
             name = request.form.get("name", "").strip()
             phone = request.form.get("phone", "").strip()
             address = request.form.get("address", "").strip()
+            payment_method = request.form.get("payment_method", "").strip()
             try:
                 qty = int(request.form.get("quantity", "1"))
             except ValueError:
-                return "সঠিক পরিমাণ দিন"
+                qty = 0
+
+            enabled_methods = {value for value, _label in payment_options}
             if not name or not phone or not address or qty < 1:
-                return "সব তথ্য সঠিকভাবে পূরণ করুন"
-            if qty > p["stock"]:
-                return "পর্যাপ্ত স্টক নেই"
-            total = p["price_bdt"] * qty
-            c.execute("""INSERT INTO orders
-                (product_id,customer_name,phone,address,quantity,total,payment_method)
-                VALUES(%s,%s,%s,%s,%s,%s,%s)""",
-                (pid, name, phone, address, qty, total, "Cash on Delivery"))
-            c.execute("UPDATE products SET stock=stock-%s WHERE id=%s", (qty, pid))
-            return "আপনার অর্ডার গ্রহণ করা হয়েছে। ধন্যবাদ!"
-    return render_template_string("""<h2>Qayes Online Shop</h2>
-<h3>অর্ডার করুন: {{p['name']}}</h3><p>দাম: ৳{{p['price_bdt']}}</p>
-<form method="post">নাম: <input name="name" required><br><br>
-মোবাইল: <input name="phone" required><br><br>
-ঠিকানা: <textarea name="address" required></textarea><br><br>
-পরিমাণ: <input name="quantity" type="number" min="1" max="{{p['stock']}}" value="1" required><br><br>
-<button type="submit">অর্ডার নিশ্চিত করুন</button></form>""", p=p)
+                error = "সব তথ্য সঠিকভাবে পূরণ করুন।"
+            elif payment_method not in enabled_methods:
+                error = "একটি চালু পেমেন্ট পদ্ধতি নির্বাচন করুন।"
+            elif qty > p["stock"]:
+                error = "পর্যাপ্ত স্টক নেই।"
+            else:
+                subtotal = p["price_bdt"] * qty
+                total = subtotal + delivery_charge
+                c.execute("""INSERT INTO orders
+                    (product_id,customer_name,phone,address,quantity,total,
+                     payment_method,delivery_charge)
+                    VALUES(%s,%s,%s,%s,%s,%s,%s,%s)""",
+                    (pid, name, phone, address, qty, total,
+                     payment_method, delivery_charge))
+                c.execute("UPDATE products SET stock=stock-%s WHERE id=%s", (qty, pid))
+                return render_template_string("""
+                <!doctype html><html lang="bn"><meta charset="utf-8">
+                <meta name="viewport" content="width=device-width,initial-scale=1">
+                <title>অর্ডার গ্রহণ করা হয়েছে</title>
+                <body style="font-family:Arial;background:#f4f5f7;padding:20px">
+                <div style="background:white;padding:20px;border-radius:12px;max-width:520px;margin:auto">
+                <h2>অর্ডার গ্রহণ করা হয়েছে।</h2>
+                <p>ধন্যবাদ! আপনার অর্ডারটি সফলভাবে জমা হয়েছে।</p>
+                <p>পেমেন্ট পদ্ধতি: <strong>{{payment_method}}</strong></p>
+                <p>ডেলিভারি চার্জ: ৳{{delivery_charge}}</p>
+                <p>সর্বমোট: <strong>৳{{total}}</strong></p>
+                <a href="/">দোকানে ফিরে যান</a>
+                </div></body></html>
+                """, payment_method=payment_method,
+                     delivery_charge=delivery_charge, total=total)
+
+    return render_template_string(r"""
+<!doctype html><html lang="bn"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>অর্ডার করুন — Qayes Online Shop</title>
+<style>
+body{font-family:Arial;background:#f4f5f7;padding:14px;color:#222}
+.box{background:white;padding:18px;border-radius:12px;max-width:560px;margin:12px auto}
+input,textarea,select{box-sizing:border-box;width:100%;padding:12px;border:1px solid #bbb;border-radius:7px;margin-top:6px}
+label{display:block;margin-top:13px}
+button{background:#087b48;color:white;border:0;padding:13px 18px;border-radius:7px;margin-top:16px;width:100%;font-size:16px}
+.total{background:#eef8f1;padding:12px;border-radius:8px;line-height:1.8}
+.error{background:#ffe8e8;padding:10px;border-radius:7px;color:#9b1111}
+.small{font-size:13px;color:#666}
+</style>
+<div class="box">
+<h2>Qayes Online Shop</h2>
+<h3>অর্ডার করুন: {{p['name']}}</h3>
+<p>প্রতি পণ্যের দাম: ৳{{p['price_bdt']}}</p>
+<p>স্টক: {{p['stock']}}</p>
+{% if error %}<p class="error">{{error}}</p>{% endif %}
+<form method="post">
+<label>আপনার নাম</label><input name="name" required>
+<label>মোবাইল নম্বর</label><input name="phone" type="tel" required>
+<label>সম্পূর্ণ ঠিকানা</label><textarea name="address" required rows="3"></textarea>
+<label>পরিমাণ</label><input id="quantity" name="quantity" type="number" min="1" max="{{p['stock']}}" value="1" required>
+<label>পেমেন্ট পদ্ধতি</label>
+{% if payment_options %}
+<select name="payment_method" required>
+{% for value,label in payment_options %}<option value="{{value}}">{{label}}</option>{% endfor %}
+</select>
+{% else %}
+<p class="error">দুঃখিত, বর্তমানে কোনো পেমেন্ট পদ্ধতি চালু নেই। দোকান কর্তৃপক্ষের সঙ্গে যোগাযোগ করুন।</p>
+{% endif %}
+<div class="total">
+পণ্যের মোট: ৳<span id="subtotal">{{p['price_bdt']}}</span><br>
+ডেলিভারি চার্জ: ৳{{delivery_charge}}<br>
+<strong>সর্বমোট: ৳<span id="grandtotal">{{p['price_bdt'] + delivery_charge}}</span></strong>
+</div>
+<p class="small">নোট: bKash, Nagad বা Card নির্বাচন করলে এই মুহূর্তে শুধু পেমেন্ট পদ্ধতি অর্ডারে সংরক্ষিত হবে; অনলাইন পেমেন্ট গেটওয়ে এখনো সংযুক্ত নয়।</p>
+{% if payment_options %}<button type="submit">অর্ডার নিশ্চিত করুন</button>{% endif %}
+</form>
+</div>
+<script>
+const price = Number({{p['price_bdt']|tojson}});
+const delivery = Number({{delivery_charge|tojson}});
+const qty = document.getElementById('quantity');
+function updateTotal(){
+  const n = Math.max(1, Number(qty.value || 1));
+  document.getElementById('subtotal').textContent = (price*n).toFixed(2);
+  document.getElementById('grandtotal').textContent = (price*n+delivery).toFixed(2);
+}
+qty.addEventListener('input', updateTotal);
+updateTotal();
+</script>
+</html>
+""", p=p, delivery_charge=delivery_charge,
+        payment_options=payment_options, error=error)
+
 
 
 init()
