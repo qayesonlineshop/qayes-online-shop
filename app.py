@@ -236,86 +236,151 @@ def admin():
             ORDER BY orders.id DESC
         """).fetchall()
 
-    html = r"""<!doctype html><html lang="bn"><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Qayes Admin</title>
+    html = r"""<!doctype html><html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#063b83">
+<title>Qayes Online Shop — Admin</title>
 <style>
-body{font-family:Arial;background:#f3f5f7;padding:14px;color:#222}
-.box{background:white;padding:16px;border-radius:12px;margin:12px 0}
-input,textarea,select{box-sizing:border-box;width:100%;padding:11px;border:1px solid #bbb;border-radius:6px}
-label{display:block;margin:10px 0 5px}
-button{background:#111;color:white;border:0;padding:11px;border-radius:7px;margin-top:10px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.check{display:flex;align-items:center;gap:8px}.check input{width:auto}
-.msg{background:#e4f6e7;padding:10px;border-radius:6px}
-.item{border-top:1px solid #ddd;padding:12px 0}
-.item img{width:110px;height:110px;object-fit:contain}
-.order{border-top:1px solid #ddd;padding:14px 0;overflow-wrap:anywhere}
-.order p{margin:7px 0;line-height:1.45}
-.small{color:#666;font-size:13px}
-.status-form{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
-.status-form button{margin:0}
-@media(max-width:420px){body{padding:8px}.box{padding:12px}.status-form{grid-template-columns:1fr}}
-</style>
-<h2>Qayes Online Shop — Admin</h2>
-{% if msg %}<p class="msg">{{msg}}</p>{% endif %}
-<div class="box"><form method="post" enctype="multipart/form-data">
-<label>Admin Key</label><input type="password" name="admin_key" value="{{key}}" required>
-<h3>Shop Settings</h3><label>Shop Name</label><input name="shop_name" value="{{s.get('shop_name','Qayes Online Shop')}}">
-<label>Delivery Charge (BDT)</label><input name="delivery_charge_bdt" type="number" min="0" value="{{s.get('delivery_charge_bdt','60')}}">
-<div class="grid">
-<label class="check"><input type="checkbox" name="card_enabled" {% if s.get('card_enabled','1')=='1' %}checked{% endif %}> Card</label>
-<label class="check"><input type="checkbox" name="bkash_enabled" {% if s.get('bkash_enabled','1')=='1' %}checked{% endif %}> bKash</label>
-<label class="check"><input type="checkbox" name="nagad_enabled" {% if s.get('nagad_enabled','1')=='1' %}checked{% endif %}> Nagad</label>
-<label class="check"><input type="checkbox" name="cod_enabled" {% if s.get('cod_enabled','1')=='1' %}checked{% endif %}> Cash on Delivery</label></div>
-<button name="action" value="settings">Save Settings</button></form></div>
+:root{--blue:#0756b8;--deep:#063b83;--navy:#031b3d;--orange:#ff9200;--bg:#f3f7ff;--ink:#17243b;--muted:#71809a;--line:#e4ebf5;--shadow:0 12px 34px rgba(5,39,91,.09)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Noto Sans Bengali",sans-serif;padding:0}
+.shell{min-height:100vh;display:grid;grid-template-columns:225px minmax(0,1fr)}
+.sidebar{background:linear-gradient(165deg,#031a3a,#063b83 72%,#0756b8);color:#fff;padding:20px 14px;display:flex;flex-direction:column}
+.brand{text-align:center;padding:8px 8px 22px;border-bottom:1px solid #ffffff22}
+.brand img{width:112px;height:112px;object-fit:contain;display:block;margin:0 auto 8px}
+.brand strong{display:block;font-size:19px}.brand small{display:block;color:#c9ddff;font-size:10px;letter-spacing:2px;margin-top:5px}
+.menu{display:grid;gap:8px;margin-top:22px}
+.menu a{display:flex;gap:11px;align-items:center;padding:13px;border-radius:12px;color:#eaf2ff;font-size:14px;font-weight:700}
+.menu a:hover,.menu a.active{background:linear-gradient(100deg,#0860d1,#0796f5);box-shadow:0 7px 18px #001a3c55}
+.menu b{font-size:18px;width:22px;text-align:center}
+.side-note{margin:auto 8px 8px;padding:16px 5px 5px;border-top:1px solid #ffffff22;color:#dceaff;font-style:italic;line-height:1.6}
+.side-note span{display:block;color:var(--orange);font-style:normal;font-weight:800}
+.content{min-width:0}.topbar{height:68px;background:linear-gradient(105deg,#063b83,#0874db);color:white;display:flex;align-items:center;justify-content:space-between;padding:0 28px;box-shadow:0 4px 16px #052b5b20}
+.topbar strong{font-size:16px}.admin{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:700}
+.avatar{width:35px;height:35px;border-radius:50%;background:white;color:var(--blue);display:grid;place-items:center;font-size:18px}
+main{max-width:1450px;margin:auto;padding:24px 28px 45px}
+.welcome{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:20px}
+.welcome h1{font-size:24px;color:var(--deep);margin:0}.welcome p{font-size:13px;color:var(--muted);margin:6px 0 0}
+.tag{background:#fff3df;color:#995400;border:1px solid #ffdfaa;padding:9px 12px;border-radius:30px;font-size:11px;font-weight:800}
+.msg{background:#eaf8f0;color:#17643b;border:1px solid #c9eed8;padding:12px 15px;border-radius:11px;margin:0 0 15px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:17px;align-items:start}
+.box{background:white;padding:19px;border:1px solid var(--line);border-radius:17px;margin:0 0 17px;box-shadow:var(--shadow);min-width:0}
+.box h3{font-size:17px;color:var(--deep);margin:0 0 15px;padding-bottom:13px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:9px}
+.box h3 .symbol{width:34px;height:34px;border-radius:10px;background:#e9f2ff;color:var(--blue);display:grid;place-items:center;font-size:18px}
+label{display:block;margin:11px 0 6px;font-size:13px;font-weight:700;color:#39465a}
+input,textarea,select{box-sizing:border-box;width:100%;padding:11px 12px;border:1px solid #d5dfed;border-radius:9px;background:#fff;color:var(--ink);font:inherit;font-size:14px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:#2783e8;box-shadow:0 0 0 3px #2783e81a}
+input[type=file]{padding:9px;background:#f9fbff}textarea{resize:vertical;min-height:80px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.check{display:flex;align-items:center;gap:8px;background:#f6f9ff;border:1px solid var(--line);padding:10px;border-radius:9px;margin:0;font-weight:600}
+.check input{width:auto;accent-color:var(--blue)}
+button{background:linear-gradient(100deg,#0756b8,#087ee7 65%,#ff9200);color:white;border:0;padding:11px 17px;border-radius:10px;margin-top:14px;font-weight:800;cursor:pointer;box-shadow:0 6px 15px #0756b82b}
+button:hover{filter:brightness(1.06)}
+.hint,.small{font-size:12px;color:var(--muted);line-height:1.6}
+.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.products-box,.orders-box{grid-column:1/-1}
+.count{margin-left:auto;background:#eaf2ff;color:var(--blue);padding:5px 10px;border-radius:20px;font-size:11px}
+.item{border-top:1px solid var(--line);padding:13px 0;display:flex;align-items:center;gap:13px}
+.item:first-of-type{border-top:0}
+.item img{width:76px;height:76px;object-fit:contain;background:#f4f7fc;border:1px solid var(--line);border-radius:10px}
+.item-info{font-size:14px;line-height:1.6}.item-info strong{display:block}
+.item-info .hint{font-size:12px}
+.order{border-top:1px solid var(--line);padding:16px 0;overflow-wrap:anywhere;display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,240px);gap:15px}
+.order:first-of-type{border-top:0}
+.order p{margin:6px 0;line-height:1.5;font-size:13px}
+.order-title{font-size:15px;color:var(--deep);font-weight:800;margin-bottom:8px}
+.order-side{align-self:center;background:#f7faff;border:1px solid var(--line);border-radius:12px;padding:12px}
+.order-side label{margin-top:0}
+.status-form button{width:100%;margin-top:9px}
+.empty{padding:22px;text-align:center;background:#f8faff;border-radius:11px;color:var(--muted)}
+@media(max-width:900px){.shell{grid-template-columns:185px minmax(0,1fr)}main{padding:20px 16px 35px}.topbar{padding:0 18px}.layout{grid-template-columns:1fr}.products-box,.orders-box{grid-column:auto}}
+@media(max-width:620px){
+ .shell{display:block}.sidebar{padding:9px 12px}
+ .brand{display:flex;align-items:center;text-align:left;padding:0 3px 9px;gap:10px}
+ .brand img{width:47px;height:47px;margin:0}.brand strong{font-size:16px}.brand small{font-size:9px}
+ .menu{display:flex;overflow-x:auto;gap:6px;margin:9px 0 0;padding-bottom:2px}
+ .menu a{flex:0 0 auto;padding:9px 11px;font-size:12px;gap:6px}.menu b{font-size:15px;width:auto}
+ .side-note{display:none}.topbar{height:55px;padding:0 14px}.topbar strong{font-size:13px}
+ main{padding:16px 12px 28px}.welcome{align-items:flex-start;flex-direction:column;gap:9px}.welcome h1{font-size:20px}
+ .box{padding:15px;border-radius:14px}.grid,.checks{grid-template-columns:1fr}
+ .order{grid-template-columns:1fr;gap:10px}.order-side{padding:11px}
+ .item img{width:64px;height:64px}
+}
+</style></head><body>
+<div class="shell">
+<aside class="sidebar">
+ <div class="brand"><img src="/static/qayes-logo.png" alt="Qayes Online Shop logo"><div><strong>Qayes Online Shop</strong><small>SHOP ADMINISTRATION</small></div></div>
+ <nav class="menu">
+  <a class="active" href="#overview"><b>⌂</b>Dashboard</a>
+  <a href="#products"><b>▣</b>Products</a>
+  <a href="#orders"><b>🛒</b>Orders</a>
+  <a href="#settings"><b>⚙</b>Settings</a>
+ </nav>
+ <div class="side-note">Shop Smart<br>Live Better<span>Qayes Online Shop</span></div>
+</aside>
+<div class="content">
+<header class="topbar"><strong>Qayes · Admin Dashboard</strong><div class="admin"><span class="avatar">●</span>Admin</div></header>
+<main id="overview">
+ <div class="welcome"><div><h1>স্বাগতম, অ্যাডমিন 👋</h1><p>আপনার অনলাইন শপ, পণ্য ও অর্ডার পরিচালনা করুন</p></div><span class="tag">● STORE MANAGEMENT</span></div>
+ {% if msg %}<p class="msg">{{msg}}</p>{% endif %}
+ <div class="layout">
+ <section class="box" id="settings"><h3><span class="symbol">⚙</span>Shop Settings</h3>
+ <form method="post">
+ <label>Admin Key</label><input type="password" name="admin_key" value="{{key}}" required>
+ <label>Shop Name</label><input name="shop_name" value="{{s.get('shop_name','Qayes Online Shop')}}">
+ <label>Delivery Charge (BDT)</label><input name="delivery_charge_bdt" type="number" min="0" value="{{s.get('delivery_charge_bdt','60')}}">
+ <div class="checks">
+ <label class="check"><input type="checkbox" name="card_enabled" {% if s.get('card_enabled','1')=='1' %}checked{% endif %}> Card</label>
+ <label class="check"><input type="checkbox" name="bkash_enabled" {% if s.get('bkash_enabled','1')=='1' %}checked{% endif %}> bKash</label>
+ <label class="check"><input type="checkbox" name="nagad_enabled" {% if s.get('nagad_enabled','1')=='1' %}checked{% endif %}> Nagad</label>
+ <label class="check"><input type="checkbox" name="cod_enabled" {% if s.get('cod_enabled','1')=='1' %}checked{% endif %}> Cash on Delivery</label></div>
+ <button name="action" value="settings">✓ Save Settings</button></form></section>
 
-<div class="box"><h3>Add Product</h3><form method="post" enctype="multipart/form-data">
-<input type="hidden" name="admin_key" value="{{key}}"><label>Product Name</label><input name="name" required>
-<label>Category</label><input name="category"><label>Description</label><textarea name="description"></textarea>
-<div class="grid"><div><label>Price (BDT)</label><input name="price_bdt" type="number" min="0" step="0.01" required></div>
-<div><label>Stock</label><input name="stock" type="number" min="0" value="0" required></div></div>
-<label>পণ্যের ছবি</label><input type="file" name="image" accept="image/png,image/jpeg,image/webp,image/gif">
-<p>সর্বোচ্চ 5 MB · JPG, PNG, WEBP বা GIF</p><label>অথবা Image URL</label><input name="image_url">
-<button name="action" value="add">Add Product</button></form></div>
+ <section class="box" id="add-product"><h3><span class="symbol">＋</span>Add New Product</h3>
+ <form method="post" enctype="multipart/form-data">
+ <input type="hidden" name="admin_key" value="{{key}}">
+ <label>Product Name</label><input name="name" required>
+ <label>Category</label><input name="category">
+ <label>Description</label><textarea name="description"></textarea>
+ <div class="grid"><div><label>Price (BDT)</label><input name="price_bdt" type="number" min="0" step="0.01" required></div>
+ <div><label>Stock</label><input name="stock" type="number" min="0" value="0" required></div></div>
+ <label>পণ্যের ছবি</label><input type="file" name="image" accept="image/png,image/jpeg,image/webp,image/gif">
+ <p class="hint">সর্বোচ্চ 5 MB · JPG, PNG, WEBP বা GIF</p>
+ <label>অথবা Image URL</label><input name="image_url">
+ <button name="action" value="add">＋ Add Product</button></form></section>
 
-<div class="box"><h3>Products ({{rows|length}})</h3>
-{% for p in rows %}<div class="item">
-{% if p['image_url'] %}<img src="{{p['image_url']}}"><br>{% endif %}
-<strong>{{p['name']}}</strong><br>৳{{p['price_bdt']}} · Stock: {{p['stock']}}
-</div>{% else %}No products yet{% endfor %}</div>
+ <section class="box products-box" id="products"><h3><span class="symbol">▣</span>Products <span class="count">{{rows|length}} Products</span></h3>
+ {% for p in rows %}<div class="item">
+ {% if p['image_url'] %}<img src="{{p['image_url']}}" alt="product">{% endif %}
+ <div class="item-info"><strong>{{p['name']}}</strong><span class="hint">৳{{p['price_bdt']}} · Stock: {{p['stock']}}</span></div></div>
+ {% else %}<div class="empty">No products yet</div>{% endfor %}</section>
 
-<div class="box">
-<h3>অর্ডার তালিকা ({{orders|length}})</h3>
-{% for o in orders %}
-<div class="order">
-<strong>অর্ডার #{{o['id']}}</strong>
-<p>পণ্য: {{o['product_name'] or 'পণ্যটি আর তালিকায় নেই'}}</p>
-<p>ক্রেতার নাম: {{o['customer_name'] or '—'}}</p>
-<p>মোবাইল: {{o['phone'] or '—'}}</p>
-<p>ঠিকানা: {{o['address'] or '—'}}</p>
-<p>পরিমাণ: {{o['quantity'] or 0}}</p>
-<p>ডেলিভারি চার্জ: ৳{{o['delivery_charge'] or 0}}</p>
-<p>সর্বমোট: ৳{{o['total'] or 0}}</p>
-<p>পেমেন্ট পদ্ধতি: {{o['payment_method'] or '—'}}</p>
-<p>বর্তমান স্ট্যাটাস: <strong>{{o['status'] or 'Pending'}}</strong></p>
-<p class="small">অর্ডারের সময়: {{o['created_at'].strftime('%d-%m-%Y %I:%M %p') if o['created_at'] else '—'}}</p>
-<form method="post" class="status-form">
-<input type="hidden" name="admin_key" value="{{key}}">
-<input type="hidden" name="order_id" value="{{o['id']}}">
-<div><label>স্ট্যাটাস পরিবর্তন</label>
-<select name="status">
-{% for st in ['Pending','Confirmed','Delivered','Cancelled'] %}
-<option value="{{st}}" {% if (o['status'] or 'Pending') == st %}selected{% endif %}>{{{'Pending':'Pending — অপেক্ষমাণ','Confirmed':'Confirmed — নিশ্চিত','Delivered':'Delivered — পৌঁছে দেওয়া হয়েছে','Cancelled':'Cancelled — বাতিল'}[st]}}</option>
-{% endfor %}
-</select></div>
-<button name="action" value="order_status">স্ট্যাটাস সংরক্ষণ</button>
-</form>
-</div>
-{% else %}
-<p>এখনো কোনো অর্ডার পাওয়া যায়নি।</p>
-{% endfor %}
-</div>
-</html>"""
+ <section class="box orders-box" id="orders"><h3><span class="symbol">🛒</span>অর্ডার তালিকা <span class="count">{{orders|length}} Orders</span></h3>
+ {% for o in orders %}
+ <div class="order">
+ <div><div class="order-title">অর্ডার #{{o['id']}}</div>
+ <p>পণ্য: {{o['product_name'] or 'পণ্যটি আর তালিকায় নেই'}}</p>
+ <p>ক্রেতার নাম: {{o['customer_name'] or '—'}}</p>
+ <p>মোবাইল: {{o['phone'] or '—'}}</p>
+ <p>ঠিকানা: {{o['address'] or '—'}}</p>
+ <p>পরিমাণ: {{o['quantity'] or 0}}</p>
+ <p>ডেলিভারি চার্জ: ৳{{o['delivery_charge'] or 0}}</p>
+ <p>সর্বমোট: ৳{{o['total'] or 0}}</p>
+ <p>পেমেন্ট পদ্ধতি: {{o['payment_method'] or '—'}}</p>
+ <p>বর্তমান স্ট্যাটাস: <strong>{{o['status'] or 'Pending'}}</strong></p>
+ <p class="small">অর্ডারের সময়: {{o['created_at'].strftime('%d-%m-%Y %I:%M %p') if o['created_at'] else '—'}}</p></div>
+ <div class="order-side"><form method="post" class="status-form">
+ <input type="hidden" name="admin_key" value="{{key}}">
+ <input type="hidden" name="order_id" value="{{o['id']}}">
+ <label>স্ট্যাটাস পরিবর্তন</label>
+ <select name="status">
+ {% for st in ['Pending','Confirmed','Delivered','Cancelled'] %}
+ <option value="{{st}}" {% if (o['status'] or 'Pending') == st %}selected{% endif %}>{{{'Pending':'Pending — অপেক্ষমাণ','Confirmed':'Confirmed — নিশ্চিত','Delivered':'Delivered — পৌঁছে দেওয়া হয়েছে','Cancelled':'Cancelled — বাতিল'}[st]}}</option>
+ {% endfor %}</select>
+ <button name="action" value="order_status">✓ স্ট্যাটাস সংরক্ষণ</button>
+ </form></div></div>
+ {% else %}<div class="empty">এখনো কোনো অর্ডার পাওয়া যায়নি।</div>{% endfor %}
+ </section>
+ </div>
+</main></div></div></body></html>"""
     return render_template_string(html, msg=msg, key=key, s=s, rows=rows, orders=orders)
 
 
