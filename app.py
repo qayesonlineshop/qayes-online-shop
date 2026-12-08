@@ -75,30 +75,72 @@ def authorized():
 
 @app.get("/")
 def home():
-    return """<!doctype html><html lang="bn"><meta charset="utf-8">
+    return r"""<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0756a6">
 <title>Qayes Online Shop</title>
 <style>
-body{font-family:Arial;margin:0;background:#f4f5f7}header{background:#087b48;color:white;padding:20px;text-align:center}
-.search{padding:15px}input{max-width:95%;padding:12px;border:1px solid #ddd;border-radius:8px}
-.products{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:12px}
-.card{background:white;border-radius:10px;padding:10px}.card img{width:100%;height:130px;object-fit:contain}
-.price{color:#087b48;font-weight:bold}a{color:#087b48}
-</style><header><h2>Qayes Online Shop</h2><p>আপনার পছন্দের পণ্য, সেরা দামে</p></header>
-<div class="search"><input id="search" placeholder="পণ্য খুঁজুন..." oninput="showProducts()"></div>
-<div class="products" id="products">পণ্য লোড হচ্ছে...</div>
+:root{--blue:#0756a6;--deep:#07366b;--orange:#f39a24;--ink:#172b45;--muted:#6b7b90;--bg:#f4f7fc;--line:#e7edf5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Noto Sans Bengali",sans-serif}
+.topbar{background:linear-gradient(115deg,#07366b,#0876c9 72%,#f39a24);color:#fff;padding:27px 16px 30px;text-align:center}
+.brand{font-size:23px;font-weight:800;letter-spacing:.2px}.tagline{font-size:13px;margin:8px 0 0;color:#eaf4ff}
+.wrap{max-width:1120px;margin:auto;padding:0 16px 42px}
+.hero{margin:-13px auto 18px;background:#fff;border:1px solid #e8eef6;border-radius:15px;padding:13px;box-shadow:0 8px 25px #163b6410;display:flex;gap:10px;align-items:center}
+.searchbox{position:relative;flex:1}.searchbox input{width:100%;height:45px;border:1px solid var(--line);border-radius:10px;padding:0 14px 0 40px;font-size:14px;outline:none;background:#fbfdff}
+.searchbox input:focus{border-color:#6aa9e8;box-shadow:0 0 0 3px #0876c91a}.searchicon{position:absolute;left:14px;top:12px;color:#8091a7}
+.count{white-space:nowrap;color:var(--muted);font-size:12px;padding:0 7px}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 13px}.sectionhead h2{font-size:19px;margin:0}.sectionhead span{font-size:12px;color:var(--muted)}
+.products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{background:#fff;border:1px solid #e8edf5;border-radius:14px;overflow:hidden;box-shadow:0 5px 18px #173d6410;transition:transform .18s,box-shadow .18s;min-width:0}
+.card:hover{transform:translateY(-3px);box-shadow:0 10px 25px #173d6418}
+.photo{height:190px;background:linear-gradient(135deg,#edf4fc,#f8faff);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover}.placeholder{font-size:44px;color:#9bb4d0}
+.info{padding:14px}.name{font-size:16px;font-weight:750;margin:0 0 7px;line-height:1.45;overflow-wrap:anywhere}
+.desc{font-size:12px;color:var(--muted);line-height:1.55;min-height:19px;margin:0 0 11px}
+.bottom{display:flex;align-items:center;justify-content:space-between;gap:8px}.price{font-size:18px;font-weight:800;color:var(--blue)}
+.stock{font-size:11px;color:#718198;background:#f2f6fb;padding:5px 8px;border-radius:20px;white-space:nowrap}
+.order{display:block;text-align:center;text-decoration:none;color:#fff;font-size:13px;font-weight:700;padding:11px 12px;border-radius:9px;margin-top:13px;background:linear-gradient(100deg,var(--blue),#0876c9 72%,var(--orange))}
+.order:hover{filter:brightness(1.06)}.empty{grid-column:1/-1;text-align:center;background:#fff;border:1px dashed #cad7e7;border-radius:14px;padding:38px 15px;color:var(--muted)}
+footer{text-align:center;color:#8190a3;font-size:12px;padding:30px 12px 8px}
+@media(max-width:760px){.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.photo{height:145px}.info{padding:11px}.name{font-size:14px}.desc{font-size:11px}.price{font-size:16px}.order{font-size:12px;padding:10px 7px}}
+@media(max-width:370px){.wrap{padding-left:10px;padding-right:10px}.products{gap:8px}.photo{height:120px}.info{padding:9px}.hero{padding:9px}.count{display:none}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="brand" id="shopName">Qayes Online Shop</div><p class="tagline">আপনার পছন্দের পণ্য, সেরা দামে</p></header>
+<main class="wrap">
+<div class="hero"><div class="searchbox"><span class="searchicon">⌕</span><input id="search" type="search" placeholder="আপনার পছন্দের পণ্য খুঁজুন..." oninput="showProducts()" aria-label="পণ্য খুঁজুন"></div><div class="count" id="count">পণ্য লোড হচ্ছে...</div></div>
+<div class="sectionhead"><h2>আমাদের পণ্য</h2><span>পছন্দের পণ্যটি বেছে নিন</span></div>
+<section class="products" id="products"><div class="empty">পণ্য লোড হচ্ছে...</div></section>
+<footer>© <span id="year"></span> Qayes Online Shop · আপনার আস্থার অনলাইন শপ</footer>
+</main>
 <script>
 let items=[];
-async function loadProducts(){try{let r=await fetch('/api/v1/products');let d=await r.json();items=d.items||[];showProducts()}
-catch(e){document.getElementById('products').innerText='পণ্য লোড হয়নি'}}
-function showProducts(){let q=document.getElementById('search').value.toLowerCase();
-let a=items.filter(p=>(p.name||'').toLowerCase().includes(q));
-document.getElementById('products').innerHTML=a.length?a.map(p=>`<div class="card">
-<img src="${p.image_url||''}" onerror="this.style.display='none'"><h3>${p.name||''}</h3>
-<p>${p.description||''}</p><p class="price">৳${p.price_bdt||0}</p>
-<p>স্টক: ${p.stock||0}</p><a href="/order/${p.id}">অর্ডার করুন</a></div>`).join(''):'কোনো পণ্য পাওয়া যায়নি'}
-loadProducts();
-</script></html>"""
+async function loadProducts(){
+ try{
+  const [pr,sr]=await Promise.all([fetch('/api/v1/products'),fetch('/api/v1/settings')]);
+  const d=await pr.json();items=d.items||[];
+  if(sr.ok){const st=await sr.json();if(st.shop_name)document.getElementById('shopName').textContent=st.shop_name;}
+  showProducts();
+ }catch(e){document.getElementById('products').innerHTML='<div class="empty">দুঃখিত, পণ্য লোড করা যায়নি। কিছুক্ষণ পর আবার চেষ্টা করুন।</div>';document.getElementById('count').textContent='';}
+}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function showProducts(){
+ const q=document.getElementById('search').value.trim().toLowerCase();
+ const a=items.filter(p=>(p.name||'').toLowerCase().includes(q)||(p.description||'').toLowerCase().includes(q)||(p.category||'').toLowerCase().includes(q));
+ document.getElementById('count').textContent=a.length+'টি পণ্য';
+ document.getElementById('products').innerHTML=a.length?a.map(p=>`<article class="card">
+ <div class="photo">${p.image_url?`<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy" onerror="this.parentElement.innerHTML='<span class=&quot;placeholder&quot;>🛍</span>'">`:'<span class="placeholder">🛍</span>'}</div>
+ <div class="info"><h3 class="name">${esc(p.name||'নামহীন পণ্য')}</h3><p class="desc">${esc(p.description||'মানসম্মত পণ্য, সাশ্রয়ী দামে')}</p>
+ <div class="bottom"><span class="price">৳${esc(p.price_bdt||0)}</span><span class="stock">স্টক: ${esc(p.stock??0)}</span></div>
+ <a class="order" href="/order/${encodeURIComponent(p.id)}">অর্ডার করুন　→</a></div></article>`).join(''):'<div class="empty">আপনার খোঁজের সঙ্গে মিলে এমন কোনো পণ্য পাওয়া যায়নি।</div>';
+}
+document.getElementById('year').textContent=new Date().getFullYear();loadProducts();
+</script>
+</body></html>"""
 
 
 @app.get("/health")
