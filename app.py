@@ -105,17 +105,19 @@ main{max-width:1100px;margin:auto;padding:14px 12px 100px}
 .sectionHead{display:flex;align-items:center;justify-content:space-between;margin:22px 3px 12px;gap:8px}.sectionHead h2{margin:0;font-size:24px;font-weight:900}.seeall{border:0;border-radius:25px;padding:9px 16px;background:var(--orange);color:#fff;font-weight:800;font-size:15px;cursor:pointer}
 .products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .card{background:#fff;border:1px solid #dce5f6;border-radius:20px;overflow:hidden;box-shadow:0 3px 8px #0b2e6510;min-width:0}
-.productPic{height:clamp(145px,34vw,245px);background:linear-gradient(145deg,#f4f7ff,#e8efff);position:relative;display:grid;place-items:center;padding:10px}
-.productPic img{width:100%;height:100%;object-fit:contain}
+.productPic{height:clamp(190px,39vw,270px);background:linear-gradient(145deg,#f4f7ff,#e8efff);position:relative;display:grid;place-items:center;padding:10px}
+.productPic img{width:100%;height:100%;object-fit:contain;position:relative;z-index:1}
+.picFallback{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(58px,12vw,100px);color:#b7c9e8;opacity:.7}
 .tag{position:absolute;left:8px;top:8px;border-radius:0 14px 14px 0;background:#0877e8;color:white;font-weight:800;padding:6px 10px;font-size:12px}
 .heart{position:absolute;right:9px;top:7px;border:0;background:#ffffffdc;color:#092b64;font-size:24px;border-radius:50%;width:36px;height:36px;cursor:pointer}
-.details{padding:12px}.name{font-size:16px;font-weight:800;line-height:1.4;min-height:44px;margin:0 0 7px;color:#092b64;overflow-wrap:anywhere}
+.details{padding:14px}.name{font-size:17px;font-weight:800;line-height:1.4;min-height:46px;margin:0 0 7px;color:#092b64;overflow-wrap:anywhere}
 .priceRow{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-bottom:9px}.price{font-size:22px;color:#f05b10;font-weight:900}.old{font-size:14px;color:#8992a4;text-decoration:line-through;font-weight:700}.stock{font-size:12px;background:#e3f9e5;color:#16802c;border-radius:20px;padding:5px 8px;font-weight:800}
 .orderBtn{display:block;text-align:center;text-decoration:none;color:#fff;font-weight:900;font-size:16px;border-radius:30px;padding:12px 8px;background:linear-gradient(100deg,#0752b5,#0786f7 65%,#ff9a00);margin-top:8px}
 .empty{grid-column:1/-1;text-align:center;padding:35px;background:white;border-radius:16px;color:#71809b}
 .bottom{position:fixed;bottom:0;left:0;right:0;background:#ffffffef;backdrop-filter:blur(12px);border-top:1px solid #e1e8f7;display:flex;justify-content:space-around;padding:10px 5px max(10px,env(safe-area-inset-bottom));z-index:5}
 .navitem{text-align:center;color:#082b66;font-size:12px;font-weight:800;cursor:pointer;min-width:0}.navitem .ico{font-size:25px;display:block;margin-bottom:2px}.navitem.active{color:#0877e8}
-@media(min-width:700px){.products{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{min-height:290px}.categories{justify-content:space-between}}
+@media(min-width:900px){.products{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{min-height:290px}.categories{justify-content:space-between}}
+@media(max-width:899px){.products{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:380px){.cat{min-width:70px}.cat .circle{width:62px;height:62px}.hero{padding:18px 14px}.heroText{max-width:60%}.spices{width:38%}.details{padding:9px}.name{font-size:14px}.price{font-size:20px}}
 </style></head><body>
 <header class="top"><div class="topbar">
@@ -154,7 +156,7 @@ function showProducts(){let q=document.getElementById('search').value.trim().toL
 let a=items.filter(p=>(p.name||'').toLowerCase().includes(q)||(p.category||'').toLowerCase().includes(q))
 .filter(p=>!selectedCategory||(p.category||'').toLowerCase().includes(selectedCategory.toLowerCase()));
 document.getElementById('products').innerHTML=a.length?a.map(p=>`<article class="card">
-<div class="productPic">${p.image_url?`<img src="${esc(p.image_url)}" alt="${esc(p.name)}" onerror="this.style.display='none'">`:'<span style="font-size:65px">🛍️</span>'}
+<div class="productPic"><div class="picFallback" aria-hidden="true">🛍️</div>${p.image_url?`<img src="${esc(p.image_url)}" alt="${esc(p.name)}" onerror="this.style.display='none'">`:''}
 <span class="tag">জনপ্রিয়</span><button class="heart" onclick="this.textContent=this.textContent==='♡'?'♥':'♡'" aria-label="পছন্দ">♡</button></div>
 <div class="details"><h3 class="name">${esc(p.name)}</h3><div class="priceRow"><span class="price">৳ ${esc(p.price_bdt||0)}</span><span class="stock">✓ স্টক আছে (${esc(p.stock||0)})</span></div>
 <a class="orderBtn" href="/order/${Number(p.id)}">🛒 অর্ডার করুন</a></div></article>`).join(''):'<div class="empty">কোনো পণ্য পাওয়া যায়নি।</div>'}
@@ -302,22 +304,30 @@ def admin():
     html = r"""<!doctype html><html lang="bn"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Qayes Admin</title>
 <style>
-body{font-family:Arial;background:#f3f5f7;padding:14px;color:#222}
-.box{background:white;padding:16px;border-radius:12px;margin:12px 0}
-input,textarea,select{box-sizing:border-box;width:100%;padding:11px;border:1px solid #bbb;border-radius:6px}
-label{display:block;margin:10px 0 5px}
-button{background:#111;color:white;border:0;padding:11px;border-radius:7px;margin-top:10px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.check{display:flex;align-items:center;gap:8px}.check input{width:auto}
-.msg{background:#e4f6e7;padding:10px;border-radius:6px}
-.item{border-top:1px solid #ddd;padding:12px 0}
-.item img{width:110px;height:110px;object-fit:contain}
-.order{border-top:1px solid #ddd;padding:14px 0;overflow-wrap:anywhere}
-.order p{margin:7px 0;line-height:1.45}
-.small{color:#666;font-size:13px}
-.status-form{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
-.status-form button{margin:0}
-@media(max-width:420px){body{padding:8px}.box{padding:12px}.status-form{grid-template-columns:1fr}}
+:root{--adm-navy:#062b62;--adm-blue:#0877e8;--adm-orange:#ff7900;--adm-bg:#f1f5ff;--adm-ink:#102b62}
+*{box-sizing:border-box}
+body{font-family:"Noto Sans Bengali",Arial,sans-serif;background:linear-gradient(180deg,#eaf1ff 0,#f5f7fc 260px);padding:16px;color:var(--adm-ink);margin:0;max-width:100%;overflow-x:hidden}
+h2{margin:0 0 18px;padding:22px 20px;border-radius:18px;color:#fff;background:linear-gradient(120deg,#063477,#0877e8 70%,#ff8a00);box-shadow:0 8px 20px #06347725;font-size:clamp(22px,4vw,30px)}
+h3{margin:0 0 16px;color:#082e6c;font-size:20px;padding-bottom:10px;border-bottom:1px solid #e4ebf8}
+.box{background:#fff;padding:20px;border:1px solid #e0e8f7;border-radius:18px;margin:14px 0;box-shadow:0 5px 16px #0b2e6510}
+input,textarea,select{box-sizing:border-box;width:100%;padding:12px 13px;border:1px solid #d4deef;border-radius:10px;background:#fbfcff;color:#172f60;font:inherit;outline:none;transition:border .15s,box-shadow .15s}
+input:focus,textarea:focus,select:focus{border-color:#1680f5;box-shadow:0 0 0 3px #1680f51a}
+label{display:block;margin:12px 0 6px;font-weight:700;color:#244477}
+button{background:linear-gradient(100deg,#0752b5,#0786f7 68%,#ff9700);color:white;border:0;padding:12px 17px;border-radius:30px;margin-top:10px;font:inherit;font-weight:800;box-shadow:0 3px 8px #0877e825;cursor:pointer}
+button:hover{filter:brightness(1.04)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.check{display:flex;align-items:center;gap:8px;background:#f4f7ff;border:1px solid #e2eaf8;border-radius:10px;padding:10px}.check input{width:auto;accent-color:#0877e8}
+.msg{background:#e4f8e8;color:#176b2b;padding:13px 15px;border:1px solid #c5edcf;border-radius:12px;font-weight:700}
+.item{border-top:1px solid #e6edf8;padding:14px 0;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.item img{width:96px;height:96px;object-fit:contain;background:#f1f5ff;border-radius:12px;border:1px solid #e3eaf8}
+.item strong{font-size:16px}
+.order{border:1px solid #e0e8f7;background:#fafdff;padding:16px;margin:12px 0;border-radius:14px;overflow-wrap:anywhere}
+.order p{margin:7px 0;line-height:1.55;color:#334b77}
+.order>strong{display:inline-block;background:#e7f1ff;color:#0752b5;padding:7px 12px;border-radius:20px}
+.small{color:#75829b;font-size:13px}
+.status-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;margin-top:12px}
+.status-form button{margin:0;white-space:nowrap}
+@media(max-width:560px){body{padding:9px}h2{padding:17px 14px;border-radius:14px}.box{padding:14px;border-radius:14px}.grid{grid-template-columns:1fr}.status-form{grid-template-columns:1fr}.status-form button{width:100%}.item img{width:80px;height:80px}}
 </style>
 <h2>Qayes Online Shop — Admin</h2>
 {% if msg %}<p class="msg">{{msg}}</p>{% endif %}
