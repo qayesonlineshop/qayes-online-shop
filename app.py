@@ -319,22 +319,32 @@ def admin():
     html = r"""<!doctype html><html lang="bn"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Qayes Admin</title>
 <style>
-body{font-family:Arial;background:#f3f5f7;padding:14px;color:#222}
-.box{background:white;padding:16px;border-radius:12px;margin:12px 0}
-input,textarea,select{box-sizing:border-box;width:100%;padding:11px;border:1px solid #bbb;border-radius:6px}
-label{display:block;margin:10px 0 5px}
-button{background:#111;color:white;border:0;padding:11px;border-radius:7px;margin-top:10px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.check{display:flex;align-items:center;gap:8px}.check input{width:auto}
-.msg{background:#e4f6e7;padding:10px;border-radius:6px}
-.item{border-top:1px solid #ddd;padding:12px 0}
-.item img{width:110px;height:110px;object-fit:contain}
-.order{border-top:1px solid #ddd;padding:14px 0;overflow-wrap:anywhere}
-.order p{margin:7px 0;line-height:1.45}
-.small{color:#666;font-size:13px}
-.status-form{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
-.status-form button{margin:0}
-@media(max-width:420px){body{padding:8px}.box{padding:12px}.status-form{grid-template-columns:1fr}}
+:root{--navy:#061d43;--blue:#0876d8;--orange:#ff8500;--pale:#f2f6ff;--ink:#17345c}
+*{box-sizing:border-box}
+body{font-family:Arial,'Noto Sans Bengali',sans-serif;background:linear-gradient(135deg,#eef4ff,#f7f9ff);padding:22px;color:var(--ink);margin:0;max-width:1500px;margin-inline:auto}
+body:before{content:"Qayes Online Shop  |  SHOP ADMINISTRATION";display:block;background:linear-gradient(110deg,#061d43,#075bb5 70%,#087be1);color:white;padding:22px 26px;margin:-22px -22px 22px;font-size:clamp(16px,3vw,24px);font-weight:900;letter-spacing:.3px;box-shadow:0 5px 18px #0a2b5b22}
+h2{color:#092a5b;font-size:clamp(20px,3vw,28px);margin:0 0 18px}
+h3{color:#123d76;margin:0 0 14px;font-size:17px}
+.box{background:white;padding:20px;border:1px solid #e0e8f5;border-radius:18px;margin:14px 0;box-shadow:0 7px 22px #12345b12}
+input,textarea,select{width:100%;padding:12px;border:1px solid #d9e2ef;border-radius:10px;background:#fbfdff;color:#203655;font:inherit;outline:none;transition:border .15s,box-shadow .15s}
+input:focus,textarea:focus,select:focus{border-color:#1684e8;box-shadow:0 0 0 3px #1684e81a}
+label{display:block;margin:12px 0 6px;font-size:13px;font-weight:700;color:#345174}
+button{background:linear-gradient(100deg,#0758b4,#087be1,#ff9700);color:white;border:0;padding:12px 16px;border-radius:10px;margin-top:12px;font-weight:800;box-shadow:0 3px 9px #0758b422;cursor:pointer}
+button:hover{filter:brightness(1.04)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.check{display:flex;align-items:center;gap:8px;background:#f3f7ff;padding:10px;border-radius:9px}.check input{width:auto;accent-color:#0876d8}
+.msg{background:#e6f8ec;color:#12632f;padding:12px;border-radius:10px;border:1px solid #bce8c9;font-weight:700}
+.item{border-top:1px solid #e4ebf5;padding:16px 0;overflow-wrap:anywhere}
+.item img{width:100px;height:100px;object-fit:contain;background:#f3f7ff;border-radius:12px;padding:6px}
+.item strong{display:inline-block;color:#123d76;margin:8px 0}
+.order{border-top:1px solid #e4ebf5;padding:18px 0;overflow-wrap:anywhere}
+.order p{margin:7px 0;line-height:1.5;font-size:14px}
+.small{color:#73829a;font-size:12px}
+.status-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;background:#f5f8fd;border:1px solid #e5edf7;padding:12px;border-radius:12px}
+.status-form button{margin:0;white-space:nowrap}
+.edit-form{background:#f7faff;border:1px solid #e5edf7;padding:14px;border-radius:14px;margin-top:12px}
+@media(min-width:900px){body{padding:22px 28px}.box{padding:22px}}
+@media(max-width:600px){body{padding:10px}body:before{margin:-10px -10px 16px;padding:17px 14px;font-size:15px}.box{padding:14px;border-radius:14px}.grid{grid-template-columns:1fr 1fr;gap:8px}.status-form{grid-template-columns:1fr}.status-form button{width:100%}.item img{width:82px;height:82px}}
 </style>
 <h2>Qayes Online Shop — Admin</h2>
 {% if msg %}<p class="msg">{{msg}}</p>{% endif %}
