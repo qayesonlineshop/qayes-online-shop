@@ -319,31 +319,25 @@ def admin():
     html = r"""<!doctype html><html lang="bn"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Qayes Admin</title>
 <style>
-:root{--navy:#061d43;--blue:#0877d8;--orange:#ff8500;--pale:#f2f6ff;--ink:#14284d}
-*{box-sizing:border-box}body{font-family:Arial,'Noto Sans Bengali',sans-serif;background:var(--pale);padding:22px;margin:0;color:var(--ink);max-width:1440px;margin-inline:auto}
-h2{margin:0 0 18px;padding:20px 24px;border-radius:16px;color:#fff;background:linear-gradient(110deg,#031b43,#0757a9 70%,#ff8500);box-shadow:0 8px 24px #082e5c20;font-size:clamp(20px,3vw,30px)}
-h3{color:#092b5b;margin:0 0 14px;font-size:18px}
-.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
-.box{background:#fff;padding:20px;border:1px solid #e0e8f5;border-radius:16px;margin:14px 0;box-shadow:0 5px 18px #17345b0c;min-width:0}
-input,textarea,select{box-sizing:border-box;width:100%;padding:12px;border:1px solid #d5dfed;border-radius:9px;background:#fff;color:#15294c;font:inherit;max-width:100%}
-input:focus,textarea:focus,select:focus{outline:2px solid #b8d9ff;border-color:#0877d8}
-label{display:block;margin:11px 0 5px;font-size:13px;font-weight:700;color:#34496b}
-button{background:linear-gradient(100deg,#0756a8,#087be1,#ff9200);color:white;border:0;padding:12px 17px;border-radius:9px;margin-top:10px;font-weight:700;cursor:pointer;box-shadow:0 4px 10px #0756a822}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.check{display:flex;align-items:center;gap:8px;background:#f4f8ff;border-radius:9px;padding:10px}.check input{width:auto}
-.msg{background:#e3f8eb;color:#08713a;padding:13px 16px;border-radius:10px;border:1px solid #bce8cb;font-weight:700}
-.item{border:1px solid #e5ebf4;border-radius:12px;padding:14px;margin:12px 0;background:#fbfdff;overflow-wrap:anywhere}
-.item img{width:110px;height:110px;object-fit:contain;background:#f1f5fb;border-radius:9px}
-.order{border:1px solid #e2eaf5;background:#fbfdff;border-radius:13px;padding:16px;margin:13px 0;overflow-wrap:anywhere}
-.order p{margin:7px 0;line-height:1.5}.small{color:#66758e;font-size:12px}
-.status-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
-.status-form button{margin:0;white-space:nowrap}
-@media(max-width:760px){body{padding:12px}.admin-grid{grid-template-columns:1fr}.box{padding:15px}h2{padding:17px}}
-@media(max-width:430px){.grid{grid-template-columns:1fr 1fr}.status-form{grid-template-columns:1fr}.status-form button{width:100%}.box{padding:13px}.order{padding:12px}}
+body{font-family:Arial;background:#f3f5f7;padding:14px;color:#222}
+.box{background:white;padding:16px;border-radius:12px;margin:12px 0}
+input,textarea,select{box-sizing:border-box;width:100%;padding:11px;border:1px solid #bbb;border-radius:6px}
+label{display:block;margin:10px 0 5px}
+button{background:#111;color:white;border:0;padding:11px;border-radius:7px;margin-top:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.check{display:flex;align-items:center;gap:8px}.check input{width:auto}
+.msg{background:#e4f6e7;padding:10px;border-radius:6px}
+.item{border-top:1px solid #ddd;padding:12px 0}
+.item img{width:110px;height:110px;object-fit:contain}
+.order{border-top:1px solid #ddd;padding:14px 0;overflow-wrap:anywhere}
+.order p{margin:7px 0;line-height:1.45}
+.small{color:#666;font-size:13px}
+.status-form{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
+.status-form button{margin:0}
+@media(max-width:420px){body{padding:8px}.box{padding:12px}.status-form{grid-template-columns:1fr}}
 </style>
-<h2>🛍️ Qayes Online Shop — অ্যাডমিন প্যানেল</h2>
+<h2>Qayes Online Shop — Admin</h2>
 {% if msg %}<p class="msg">{{msg}}</p>{% endif %}
-<div class="admin-grid">
 <div class="box"><form method="post" enctype="multipart/form-data">
 <label>Admin Key</label><input type="password" name="admin_key" value="{{key}}" required>
 <h3>Shop Settings</h3><label>Shop Name</label><input name="shop_name" value="{{s.get('shop_name','Qayes Online Shop')}}">
@@ -365,7 +359,6 @@ button{background:linear-gradient(100deg,#0756a8,#087be1,#ff9200);color:white;bo
 <label>পণ্যের ছবি</label><input type="file" name="image" accept="image/png,image/jpeg,image/webp,image/gif">
 <p>সর্বোচ্চ 5 MB · JPG, PNG, WEBP বা GIF</p><label>অথবা Image URL</label><input name="image_url">
 <button name="action" value="add">Add Product</button></form></div>
-</div>
 
 <div class="box"><h3>পণ্য পরিচালনা ({{rows|length}})</h3>
 {% for p in rows %}<div class="item">
