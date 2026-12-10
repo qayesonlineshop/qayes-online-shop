@@ -42,8 +42,10 @@ def init():
             status TEXT DEFAULT 'Pending', created_at TIMESTAMPTZ DEFAULT NOW())""")
         c.execute("ALTER TABLE orders ADD COLUMN IF NOT EXISTS delivery_charge NUMERIC NOT NULL DEFAULT 0")
         c.execute("ALTER TABLE products ADD COLUMN IF NOT EXISTS stock_kg NUMERIC")
+        c.execute("ALTER TABLE products ADD COLUMN IF NOT EXISTS unit_type TEXT NOT NULL DEFAULT 'kg'")
         c.execute("UPDATE products SET stock_kg=stock WHERE stock_kg IS NULL")
         c.execute("ALTER TABLE orders ADD COLUMN IF NOT EXISTS weight_kg NUMERIC")
+        c.execute("ALTER TABLE orders ADD COLUMN IF NOT EXISTS quantity_unit TEXT NOT NULL DEFAULT 'piece'")
         defaults = {
             "shop_name": "Qayes Online Shop", "delivery_charge_bdt": "60",
             "card_enabled": "1", "bkash_enabled": "1",
@@ -82,43 +84,45 @@ def home():
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Qayes Online Shop</title>
 <style>
-:root{--navy:#10243a;--blue:#1769aa;--orange:#f28c28;--paper:#f5f7fb;--muted:#64748b}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);font-family:Arial,'Noto Sans Bengali',sans-serif;color:#172033}
-.top{background:linear-gradient(120deg,#10243a,#174d78);color:white;padding:16px max(16px,calc((100% - 1120px)/2))}
-.brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(145deg,#ffb34d,#ed7620);display:grid;place-items:center;color:#fff;font-weight:900;font-size:22px;box-shadow:0 6px 18px #0003}
-.brand h1{font-size:21px;margin:0}.brand p{margin:4px 0 0;color:#d7e5f1;font-size:12px}
-.searchbar{max-width:1120px;margin:14px auto 0;display:flex;gap:8px}.searchbar input{width:100%;padding:13px 16px;border:0;border-radius:12px;font-size:15px;outline:none}
-.wrap{max-width:1120px;margin:auto;padding:18px 14px 88px}.hero{background:linear-gradient(110deg,#fff3df,#fff 62%,#e9f3ff);border-radius:20px;padding:24px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 8px 24px #14243a0d}
-.hero h2{font-size:clamp(21px,4vw,32px);margin:0 0 9px;color:var(--navy)}.hero p{margin:0;color:#526174;line-height:1.6}.hero .seal{font-size:54px;min-width:75px;text-align:center}
-.tag{display:inline-block;background:#fff0dc;color:#a6530b;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:bold;margin-bottom:10px}
-.sectionhead{display:flex;align-items:center;justify-content:space-between;margin:24px 2px 13px}.sectionhead h2{font-size:19px;margin:0}.sectionhead span{font-size:12px;color:var(--muted)}
-.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.card{background:white;border:1px solid #edf0f5;border-radius:16px;padding:11px;box-shadow:0 5px 18px #14243a08;min-width:0}
-.photo{height:145px;background:#f7f9fc;border-radius:12px;display:grid;place-items:center;overflow:hidden}.photo img{width:100%;height:100%;object-fit:contain}.placeholder{font-size:40px;color:#b8c5d3}
-.card h3{font-size:15px;margin:11px 0 5px;line-height:1.4}.desc{font-size:12px;color:var(--muted);height:32px;overflow:hidden;line-height:1.4}
-.price{color:#126b49;font-size:17px;font-weight:800;margin:9px 0 3px}.unit{font-size:11px;color:var(--muted)}.stock{font-size:11px;color:#64748b;margin:5px 0 10px}
-.buy{display:block;text-align:center;background:linear-gradient(90deg,#1769aa,#124d82);color:white;text-decoration:none;padding:10px;border-radius:10px;font-weight:bold;font-size:13px}
-.empty{grid-column:1/-1;text-align:center;background:white;padding:35px;border-radius:15px;color:var(--muted)}
-footer{text-align:center;color:#7b8795;font-size:12px;padding:22px}
-.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e7ebf0;display:flex;justify-content:space-around;padding:10px 5px calc(10px + env(safe-area-inset-bottom));z-index:5}
-.bottom a{font-size:11px;color:#526174;text-decoration:none;text-align:center}.bottom b{display:block;font-size:17px;margin-bottom:3px;color:#1769aa}
-@media(min-width:650px){.products{grid-template-columns:repeat(3,minmax(0,1fr))}.photo{height:190px}.hero{padding:32px}.wrap{padding-top:24px}}
-@media(min-width:950px){.products{grid-template-columns:repeat(4,minmax(0,1fr))}}
+:root{--navy:#071f49;--blue:#0877d8;--orange:#ff7900;--pale:#f4f7ff}
+*{box-sizing:border-box}body{margin:0;background:var(--pale);font-family:Arial,'Noto Sans Bengali',sans-serif;color:#10234b}
+.top{background:linear-gradient(115deg,#031b43,#0757a9 65%,#071b3c);color:#fff;padding:13px max(14px,calc((100% - 1180px)/2));position:relative;overflow:hidden}
+.top:after{content:"";position:absolute;right:-70px;top:-100px;width:280px;height:250px;background:#ff8500;transform:rotate(-28deg);opacity:.9}
+.toprow{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:1}
+.menu{font-size:27px;line-height:1}.brand{display:flex;align-items:center;gap:7px;min-width:0}.logo{font-weight:1000;font-size:36px;font-style:italic;color:#11baff;text-shadow:3px 4px 0 #001b4b,0 0 12px #4acaff;letter-spacing:-4px}.brandname{font-size:clamp(20px,4vw,36px);font-weight:1000;font-style:italic;letter-spacing:-1px;color:#15baff;text-shadow:2px 3px 0 #00163d}.brandname small{display:block;text-align:center;color:white;font-size:13px;letter-spacing:1px;text-shadow:none;font-style:normal}
+.actions{display:flex;gap:16px;font-size:25px;align-items:center;white-space:nowrap}
+.search{position:relative;z-index:1;margin:14px auto 0;max-width:1180px}.search input{width:100%;border:0;border-radius:28px;padding:14px 22px 14px 48px;font-size:16px;outline:none;box-shadow:0 5px 18px #001c4b33}.search:before{content:"⌕";position:absolute;left:18px;top:5px;color:#7c8799;font-size:30px}
+.wrap{max-width:1180px;margin:auto;padding:12px 14px 95px}
+.cats{display:flex;justify-content:space-between;gap:8px;overflow-x:auto;padding:9px 2px 17px;scrollbar-width:none}.cat{flex:1;min-width:76px;text-align:center;color:#071f49;font-weight:bold;font-size:13px}.cat .ico{width:68px;height:68px;border-radius:50%;background:linear-gradient(145deg,#fff,#e8f2ff);box-shadow:0 4px 12px #12345b16;margin:0 auto 7px;display:grid;place-items:center;font-size:35px}
+.banner{min-height:210px;border-radius:20px;padding:22px 25px;display:flex;align-items:center;justify-content:space-between;gap:10px;color:white;overflow:hidden;position:relative;background:radial-gradient(circle at 76% 50%,#1767aa 0 17%,transparent 45%),linear-gradient(110deg,#001c4a,#0755a5 60%,#00183d);box-shadow:0 8px 20px #082e5c24}
+.banner:before,.banner:after{content:"";position:absolute;width:90px;height:90px;background:#ff8a00;transform:rotate(45deg);opacity:.95}.banner:before{left:-58px;top:-55px}.banner:after{right:-65px;bottom:-60px}
+.btxt{position:relative;z-index:1;max-width:55%}.btxt .eyebrow{color:#ffd43b;font-weight:bold}.btxt h2{font-size:clamp(25px,5vw,48px);line-height:1.05;margin:8px 0;text-shadow:2px 3px 0 #061b40}.btxt p{margin:0 0 14px;font-weight:bold}.cta{display:inline-block;background:#ffca05;color:#061b40;text-decoration:none;font-weight:900;padding:10px 20px;border-radius:30px}.spices{font-size:clamp(55px,11vw,105px);position:relative;z-index:1;filter:drop-shadow(0 9px 6px #0006)}
+.heading{display:flex;justify-content:space-between;align-items:center;margin:23px 2px 13px}.heading h2{margin:0;font-size:25px}.heading a{background:var(--orange);color:white;text-decoration:none;border-radius:24px;padding:9px 17px;font-weight:bold}
+.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{background:white;border:1px solid #dce4f2;border-radius:18px;padding:9px;box-shadow:0 4px 14px #18345b12;min-width:0;position:relative}
+.pic{height:clamp(145px,28vw,250px);background:linear-gradient(145deg,#edf3ff,#fff);border-radius:13px;display:grid;place-items:center;overflow:hidden}.pic img{width:100%;height:100%;object-fit:contain}.fallback{font-size:60px;color:#b6c9e4}
+.flag{position:absolute;top:17px;left:13px;background:linear-gradient(90deg,#075de1,#08a8ff);color:white;padding:6px 12px;border-radius:5px 16px 5px 5px;font-weight:bold;font-size:12px}.heart{position:absolute;right:16px;top:14px;font-size:25px;color:#08234e}
+.card h3{font-size:15px;margin:10px 5px 6px;min-height:34px}.meta{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:0 5px 8px}.price{font-size:22px;color:#f16b13;font-weight:900}.unit{font-size:11px;color:#69758a}.stock{font-size:11px;background:#e2f9e9;color:#087b31;border-radius:20px;padding:5px 8px;white-space:nowrap}
+.buy{display:block;text-align:center;text-decoration:none;color:#fff;font-weight:bold;padding:12px 7px;border-radius:25px;background:linear-gradient(100deg,#0756a8,#087be1,#ff9a00);font-size:14px}
+.empty{grid-column:1/-1;text-align:center;background:white;border-radius:15px;padding:35px;color:#68758a}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -4px 18px #17345b17;display:flex;justify-content:space-around;padding:9px 3px calc(8px + env(safe-area-inset-bottom));z-index:5}.bottom a{text-decoration:none;color:#09275b;text-align:center;font-weight:bold;font-size:12px;flex:1}.bottom b{display:block;font-size:25px;color:#075ec3;margin-bottom:2px}
+footer{text-align:center;color:#8793a6;font-size:11px;padding:25px}
+@media(min-width:700px){.products{grid-template-columns:repeat(4,minmax(0,1fr))}.banner{min-height:270px}.cats{padding:16px 0 22px}.cat .ico{width:78px;height:78px}}
 </style></head><body>
-<header class="top"><div class="brand"><div class="logo">Q</div><div><h1>Qayes Online Shop</h1><p>বিশ্বস্ত পণ্য, সঠিক ওজন, ন্যায্য দাম</p></div></div>
-<div class="searchbar"><input id="search" placeholder="আপনার পছন্দের পণ্য খুঁজুন..." oninput="showProducts()"></div></header>
-<main class="wrap"><section class="hero"><div><span class="tag">স্বাগতম Qayes Online Shop-এ</span><h2>খাঁটি পণ্যের বিশ্বস্ত ঠিকানা</h2><p>আপনার পছন্দের পণ্য অর্ডার করুন সহজেই।<br>ওজন বেছে নিন, দাম দেখুন, অর্ডার নিশ্চিত করুন।</p></div><div class="seal">🛍️</div></section>
-<div class="sectionhead"><h2>জনপ্রিয় পণ্য</h2><span id="count">পণ্য লোড হচ্ছে...</span></div>
-<div class="products" id="products"><div class="empty">পণ্য লোড হচ্ছে...</div></div></main>
+<header class="top"><div class="toprow"><span class="menu">☰</span><div class="brand"><span class="logo">Q</span><div class="brandname">Qayes<small>— Online Shop —</small></div></div><div class="actions"><span>⌕</span><span>🛒</span><span>♙</span></div></div>
+<div class="search"><input id="search" placeholder="পণ্য খুঁজুন..." oninput="showProducts()"></div></header>
+<main class="wrap">
+<div class="cats"><div class="cat"><div class="ico">📱</div>মোবাইল</div><div class="cat"><div class="ico">🎧</div>ইলেকট্রনিক্স</div><div class="cat"><div class="ico">👕</div>পোশাক</div><div class="cat"><div class="ico">👜</div>ব্যাগ</div><div class="cat"><div class="ico">🛋️</div>হোম & লিভিং</div><div class="cat"><div class="ico">🧴</div>বিউটি</div><div class="cat"><div class="ico">👟</div>জুতা</div><div class="cat"><div class="ico">▦</div>আরও দেখুন</div></div>
+<section class="banner"><div class="btxt"><div class="eyebrow">QAYES ONLINE SHOP</div><h2>১০০% খাঁটি,<br>মায়ের হাতের রান্নার মসলা</h2><p>বিশ্বস্ত পণ্য, সঠিক ওজন, ন্যায্য দাম</p><a class="cta" href="#products">এখনই অর্ডার করুন →</a></div><div class="spices">🥣🌶️</div></section>
+<div class="heading" id="products"><h2>🔥 জনপ্রিয় পণ্য</h2><a href="#products">সব দেখুন →</a></div>
+<div class="products" id="productsGrid"><div class="empty">পণ্য লোড হচ্ছে...</div></div></main>
 <footer>© Qayes Online Shop · আপনার আস্থাই আমাদের অঙ্গীকার</footer>
-<nav class="bottom"><a href="/"><b>⌂</b>হোম</a><a href="#products"><b>▦</b>পণ্য</a><a href="/admin"><b>⚙</b>অ্যাডমিন</a></nav>
+<nav class="bottom"><a href="/"><b>⌂</b>হোম</a><a href="#products"><b>▦</b>ক্যাটাগরি</a><a href="#products"><b>◇</b>অফার</a><a href="/admin"><b>▤</b>আমার অর্ডার</a><a href="/admin"><b>♙</b>প্রোফাইল</a></nav>
 <script>
 let items=[];
-async function loadProducts(){try{let r=await fetch('/api/v1/products');let d=await r.json();items=d.items||[];showProducts()}
-catch(e){document.getElementById('products').innerHTML='<div class="empty">পণ্য লোড করা যায়নি। পরে আবার চেষ্টা করুন।</div>'}}
+async function loadProducts(){try{let r=await fetch('/api/v1/products');let d=await r.json();items=d.items||[];showProducts()}catch(e){document.getElementById('productsGrid').innerHTML='<div class="empty">পণ্য লোড করা যায়নি। পরে আবার চেষ্টা করুন।</div>'}}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function showProducts(){let q=document.getElementById('search').value.toLowerCase();let a=items.filter(p=>(p.name||'').toLowerCase().includes(q)||(p.category||'').toLowerCase().includes(q));
-document.getElementById('count').textContent=a.length+'টি পণ্য';
-document.getElementById('products').innerHTML=a.length?a.map(p=>`<article class="card"><div class="photo">${p.image_url?`<img src="${esc(p.image_url)}" onerror="this.style.display='none'">`:'<span class="placeholder">✿</span>'}</div><h3>${esc(p.name)}</h3><div class="desc">${esc(p.description||p.category||'')}</div><div class="price">৳${Number(p.price_bdt||0).toFixed(2)} <span class="unit">/ কেজি</span></div><div class="stock">স্টক: ${Number(p.stock_kg??p.stock??0).toFixed(2)} কেজি</div><a class="buy" href="/order/${p.id}">ওজন বেছে অর্ডার করুন</a></article>`).join(''):'<div class="empty">কোনো পণ্য পাওয়া যায়নি।</div>'}
+function showProducts(){let q=document.getElementById('search').value.toLowerCase();let a=items.filter(p=>(p.name||'').toLowerCase().includes(q)||(p.category||'').toLowerCase().includes(q));let grid=document.getElementById('productsGrid');
+grid.innerHTML=a.length?a.map((p,i)=>`<article class="card"><span class="flag">${i===0?'বেস্ট সেলার':'জনপ্রিয়'}</span><span class="heart">♡</span><div class="pic">${p.image_url?`<img src="${esc(p.image_url)}" onerror="this.style.display='none'">`:'<span class="fallback">✿</span>'}</div><h3>${esc(p.name)}</h3><div class="meta"><span><span class="price">৳${Number(p.price_bdt||0).toFixed(0)}</span><span class="unit"> / ${p.unit_type==="piece"?"পিস":"কেজি"}</span></span><span class="stock">✓ ${p.unit_type==="piece"?Number(p.stock||0)+" পিস স্টক":Number(p.stock_kg??p.stock??0).toFixed(2)+" কেজি স্টক"}</span></div><a class="buy" href="/order/${p.id}">🛒 অর্ডার করুন</a></article>`).join(''):'<div class="empty">কোনো পণ্য পাওয়া যায়নি।</div>'}
 loadProducts();
 </script></body></html>"""
 
@@ -163,10 +167,10 @@ def api_add_product():
             return jsonify(error="Product name is required"), 400
         with db() as c:
             cur = c.execute("""INSERT INTO products
-                (name,category,description,price_bdt,stock,image_url,stock_kg)
-                VALUES(%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
+                (name,category,description,price_bdt,stock,image_url,stock_kg,unit_type)
+                VALUES(%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
                 (name, d.get("category", ""), d.get("description", ""),
-                 float(d.get("price_bdt", 0)), int(float(d.get("stock", 0))), image_url, float(d.get("stock", 0))))
+                 float(d.get("price_bdt", 0)), int(float(d.get("stock", 0))), image_url, float(d.get("stock", 0)), str(d.get("unit_type","kg"))))
             new_id = cur.fetchone()["id"]
         return jsonify(ok=True, id=new_id, image_url=image_url), 201
     except (ValueError, TypeError) as e:
@@ -179,7 +183,7 @@ def edit_product(pid):
         return jsonify(error="Unauthorized"), 401
     d = request.get_json(silent=True) or {}
     fields = [k for k in ("name", "category", "description", "price_bdt",
-                          "image_url", "active", "stock_kg") if k in d]
+                          "image_url", "active", "stock_kg", "unit_type", "stock") if k in d]
     if "stock_kg" in d:
         try:
             d["stock_kg"] = Decimal(str(d["stock_kg"]))
@@ -233,13 +237,13 @@ def admin():
                     raise ValueError("পণ্যের নাম দিন।")
                 with db() as c:
                     c.execute("""INSERT INTO products
-                      (name,category,description,price_bdt,stock,image_url,stock_kg)
-                      VALUES(%s,%s,%s,%s,%s,%s,%s)""",
+                      (name,category,description,price_bdt,stock,image_url,stock_kg,unit_type)
+                      VALUES(%s,%s,%s,%s,%s,%s,%s,%s)""",
                       (name, request.form.get("category", ""),
                        request.form.get("description", ""),
                        float(request.form.get("price_bdt", 0)),
                        int(float(request.form.get("stock", 0))), image_url,
-                       float(request.form.get("stock", 0))))
+                       float(request.form.get("stock", 0)), request.form.get("unit_type","kg")))
                 msg = "পণ্য যোগ হয়েছে।"
             except (ValueError, TypeError) as e:
                 msg = str(e)
@@ -302,8 +306,10 @@ button{background:#111;color:white;border:0;padding:11px;border-radius:7px;margi
 <div class="box"><h3>নতুন পণ্য যোগ করুন</h3><form method="post" enctype="multipart/form-data">
 <input type="hidden" name="admin_key" value="{{key}}"><label>Product Name</label><input name="name" required>
 <label>Category</label><input name="category"><label>Description</label><textarea name="description"></textarea>
-<div class="grid"><div><label>দাম (প্রতি কেজি, টাকা)</label><input name="price_bdt" type="number" min="0" step="0.01" required></div>
-<div><label>স্টক (কেজি)</label><input name="stock" type="number" min="0" step="0.05" value="0" required></div></div>
+<label>বিক্রির ধরন</label><select name="unit_type" id="newUnit" onchange="unitLabels()"><option value="kg">কেজি</option><option value="piece">পিস</option></select>
+<div class="grid"><div><label id="newPriceLabel">প্রতি কেজির দাম (টাকা)</label><input name="price_bdt" type="number" min="0" step="0.01" required></div>
+<div><label id="newStockLabel">স্টক (কেজি)</label><input name="stock" type="number" min="0" step="0.05" value="0" required></div></div>
+<script>function unitLabels(){let u=document.getElementById("newUnit").value;document.getElementById("newPriceLabel").textContent=u==="kg"?"প্রতি কেজির দাম (টাকা)":"প্রতি পিসের দাম (টাকা)";document.getElementById("newStockLabel").textContent=u==="kg"?"স্টক (কেজি)":"স্টক (পিস)";document.querySelector("#newStockLabel").nextElementSibling.step=u==="kg"?"0.05":"1"}unitLabels();</script>
 <label>পণ্যের ছবি</label><input type="file" name="image" accept="image/png,image/jpeg,image/webp,image/gif">
 <p>সর্বোচ্চ 5 MB · JPG, PNG, WEBP বা GIF</p><label>অথবা Image URL</label><input name="image_url">
 <button name="action" value="add">Add Product</button></form></div>
@@ -311,22 +317,23 @@ button{background:#111;color:white;border:0;padding:11px;border-radius:7px;margi
 <div class="box"><h3>পণ্য পরিচালনা ({{rows|length}})</h3>
 {% for p in rows %}<div class="item">
 {% if p['image_url'] %}<img src="{{p['image_url']}}"><br>{% endif %}
-<strong>{{p['name']}}</strong><br>৳{{p['price_bdt']}} / কেজি · স্টক: {{p['stock_kg'] or 0}} কেজি
+<strong>{{p['name']}}</strong><br>৳{{p['price_bdt']}} / {{'কেজি' if p['unit_type']=='kg' else 'পিস'}} · স্টক: {{p['stock_kg'] or 0 if p['unit_type']=='kg' else p['stock' ]}} {{'কেজি' if p['unit_type']=='kg' else 'পিস'}}
 <form class="edit-form" onsubmit="return editProduct(event,{{p['id']}})">
 <input type="hidden" name="admin_key" value="{{key}}">
 <label>পণ্যের নাম</label><input name="name" value="{{p['name']}}" required>
 <label>ক্যাটাগরি</label><input name="category" value="{{p['category'] or ''}}">
 <label>বিবরণ</label><textarea name="description">{{p['description'] or ''}}</textarea>
-<div class="grid"><div><label>প্রতি কেজির দাম (৳)</label><input name="price_bdt" type="number" min="0" step="0.01" value="{{p['price_bdt']}}" required></div>
-<div><label>স্টক (কেজি)</label><input name="stock" type="number" min="0" step="0.05" value="{{p['stock_kg'] or 0}}" required></div></div>
+<label>বিক্রির ধরন</label><select name="unit_type"><option value="kg" {% if p['unit_type']=='kg' %}selected{% endif %}>কেজি</option><option value="piece" {% if p['unit_type']=='piece' %}selected{% endif %}>পিস</option></select>
+<div class="grid"><div><label>এককপ্রতি দাম (৳)</label><input name="price_bdt" type="number" min="0" step="0.01" value="{{p['price_bdt']}}" required></div>
+<div><label>স্টক (কেজি/পিস)</label><input name="stock" type="number" min="0" step="0.05" value="{{p['stock_kg'] if p['unit_type']=='kg' else p['stock']}}" required></div></div>
 <label>ছবির URL</label><input name="image_url" value="{{p['image_url'] or ''}}">
 <button type="submit">পরিবর্তন সংরক্ষণ</button>
 <button type="button" onclick="deleteProduct({{p['id']}})" style="background:#b42318">পণ্য সরান</button>
 </form></div>{% else %}<p>এখনো কোনো পণ্য নেই।</p>{% endfor %}</div>
 <script>
 async function editProduct(e,id){e.preventDefault();let f=e.target;let key=f.admin_key.value;
-let data={};['name','category','description','price_bdt','stock','image_url'].forEach(k=>data[k]=f.elements[k].value);
-data.stock_kg=Number(data.stock);delete data.stock;
+let data={};['name','category','description','price_bdt','stock','image_url','unit_type'].forEach(k=>data[k]=f.elements[k].value);
+if(data.unit_type==='kg'){data.stock_kg=Number(data.stock);delete data.stock;}else{data.stock=Math.floor(Number(data.stock));data.stock_kg=0;}
 let r=await fetch('/api/v1/admin/products/'+id,{method:'PUT',headers:{'Content-Type':'application/json','X-Admin-Key':key},body:JSON.stringify(data)});
 let d=await r.json();alert(r.ok?'পণ্যের তথ্য আপডেট হয়েছে।':(d.error||'আপডেট করা যায়নি।'));if(r.ok)location.reload();return false}
 async function deleteProduct(id){if(!confirm('এই পণ্যটি তালিকা থেকে সরাবেন? পুরোনো অর্ডার থাকবে।'))return;
@@ -344,7 +351,7 @@ if(r.ok){alert('পণ্য সরানো হয়েছে।');location.reloa
 <p>ক্রেতার নাম: {{o['customer_name'] or '—'}}</p>
 <p>মোবাইল: {{o['phone'] or '—'}}</p>
 <p>ঠিকানা: {{o['address'] or '—'}}</p>
-<p>পরিমাণ: {{o['weight_kg' ~ ''] ~ ' কেজি' if o['weight_kg'] is not none else (o['quantity'] or 0) ~ ' (পুরোনো একক)'}}</p>
+<p>পরিমাণ: {{o['weight_kg'] ~ ' কেজি' if o['quantity_unit']=='kg' and o['weight_kg'] is not none else (o['quantity'] or 0) ~ ' পিস'}}</p>
 <p>ডেলিভারি চার্জ: ৳{{o['delivery_charge'] or 0}}</p>
 <p>সর্বমোট: ৳{{o['total'] or 0}}</p>
 <p>পেমেন্ট পদ্ধতি: {{o['payment_method'] or '—'}}</p>
@@ -382,7 +389,9 @@ def order_product(pid):
             delivery_charge = max(Decimal("0"), Decimal(str(s.get("delivery_charge_bdt", "60"))))
         except (InvalidOperation, TypeError, ValueError):
             delivery_charge = Decimal("60")
+        unit_type = p.get("unit_type") or "kg"
         stock_kg = Decimal(str(p.get("stock_kg") if p.get("stock_kg") is not None else p["stock"]))
+        stock_piece = int(p["stock"] or 0)
         price = Decimal(str(p["price_bdt"]))
         payment_options = []
         if s.get("card_enabled", "1") == "1": payment_options.append(("Card", "Card"))
@@ -396,30 +405,42 @@ def order_product(pid):
             phone = request.form.get("phone", "").strip()
             address = request.form.get("address", "").strip()
             payment_method = request.form.get("payment_method", "").strip()
-            try:
-                weight = Decimal(request.form.get("weight_kg", "0"))
-                valid_weight = weight > 0 and (weight * 100) % 5 == 0
-            except (InvalidOperation, TypeError):
-                weight, valid_weight = Decimal("0"), False
+            weight = Decimal("0")
+            piece_qty = 0
+            if unit_type == "kg":
+                try:
+                    weight = Decimal(request.form.get("weight_kg", "0"))
+                    valid_qty = weight > 0 and (weight * 100) % 5 == 0
+                except (InvalidOperation, TypeError):
+                    valid_qty = False
+            else:
+                try:
+                    piece_qty = int(request.form.get("piece_qty", "0"))
+                    valid_qty = piece_qty > 0
+                except (ValueError, TypeError):
+                    valid_qty = False
             enabled_methods = {value for value, _label in payment_options}
-            if not name or not phone or not address or not valid_weight:
-                error = "সব তথ্য পূরণ করুন এবং ৫০ গ্রামের গুণিতকে ওজন দিন।"
+            if not name or not phone or not address or not valid_qty:
+                error = "সব তথ্য পূরণ করুন এবং সঠিক পরিমাণ দিন।"
             elif payment_method not in enabled_methods:
                 error = "একটি চালু পেমেন্ট পদ্ধতি নির্বাচন করুন।"
-            elif weight > stock_kg:
+            elif (unit_type == "kg" and weight > stock_kg) or (unit_type == "piece" and piece_qty > stock_piece):
                 error = "পর্যাপ্ত স্টক নেই।"
             else:
-                subtotal = (price * weight).quantize(Decimal("0.01"))
+                chosen_qty = weight if unit_type == "kg" else Decimal(piece_qty)
+                subtotal = (price * chosen_qty).quantize(Decimal("0.01"))
                 total = subtotal + delivery_charge
-                grams = int(weight * 1000)
+                stored_qty = int(weight * 1000) if unit_type == "kg" else piece_qty
                 c.execute("""INSERT INTO orders
                     (product_id,customer_name,phone,address,quantity,total,
-                     payment_method,delivery_charge,weight_kg)
-                    VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
-                    (pid, name, phone, address, grams, total,
-                     payment_method, delivery_charge, weight))
-                c.execute("UPDATE products SET stock_kg=stock_kg-%s WHERE id=%s",
-                          (weight, pid))
+                     payment_method,delivery_charge,weight_kg,quantity_unit)
+                    VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+                    (pid, name, phone, address, stored_qty, total,
+                     payment_method, delivery_charge, weight if unit_type == "kg" else None, unit_type))
+                if unit_type == "kg":
+                    c.execute("UPDATE products SET stock_kg=stock_kg-%s WHERE id=%s", (weight, pid))
+                else:
+                    c.execute("UPDATE products SET stock=stock-%s WHERE id=%s", (piece_qty, pid))
                 return render_template_string("""
                 <!doctype html><html lang="bn"><meta charset="utf-8">
                 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -447,31 +468,32 @@ button{background:linear-gradient(90deg,#1769aa,#124d82);color:white;border:0;pa
 .small{font-size:12px;color:#64748b;line-height:1.6}.back{color:#1769aa;text-decoration:none}
 </style></head><body><div class="box">
 <a class="back" href="/">← দোকানে ফিরে যান</a><h2>Qayes Online Shop</h2>
-<div class="product"><h3>{{p['name']}}</h3><div class="price">৳{{price}} / কেজি</div><p class="small">স্টকে আছে: {{stock_kg}} কেজি</p></div>
+<div class="product"><h3>{{p['name']}}</h3><div class="price">৳{{price}} / {{'কেজি' if unit_type=='kg' else 'পিস'}}</div><p class="small">স্টকে আছে: {{stock_kg if unit_type=='kg' else stock_piece}} {{'কেজি' if unit_type=='kg' else 'পিস'}}</p></div>
 {% if error %}<p class="error">{{error}}</p>{% endif %}
 <form method="post">
 <label>আপনার নাম</label><input name="name" required>
 <label>মোবাইল নম্বর</label><input name="phone" type="tel" required>
 <label>সম্পূর্ণ ঠিকানা</label><textarea name="address" required rows="3"></textarea>
-<label>কতটুকু ওজন নিতে চান?</label>
-<select id="weight" name="weight_kg" required>
-{% for w in weights %}<option value="{{w}}">{{w}} কেজি ({{(w*1000)|int}} গ্রাম)</option>{% endfor %}
-</select>{% if not weights %}<p class="small">দুঃখিত, বর্তমানে অর্ডারের জন্য পর্যাপ্ত স্টক নেই।</p>{% endif %}
+{% if unit_type == 'kg' %}<label>কতটুকু ওজন নিতে চান?</label>
+<select id="weight" name="weight_kg" required>{% for w in weights %}<option value="{{w}}">{{w}} কেজি ({{(w*1000)|int}} গ্রাম)</option>{% endfor %}</select>
+{% if not weights %}<p class="small">দুঃখিত, বর্তমানে অর্ডারের জন্য পর্যাপ্ত স্টক নেই।</p>{% endif %}
+{% else %}<label>কত পিস নিতে চান?</label><input id="pieceQty" name="piece_qty" type="number" min="1" max="{{stock_piece}}" step="1" value="1" required>
+{% if stock_piece < 1 %}<p class="small">দুঃখিত, বর্তমানে স্টক নেই।</p>{% endif %}{% endif %}
 <label>পেমেন্ট পদ্ধতি</label>
 {% if payment_options %}<select name="payment_method" required>{% for value,label in payment_options %}<option value="{{value}}">{{label}}</option>{% endfor %}</select>
 {% else %}<p class="error">বর্তমানে কোনো পেমেন্ট পদ্ধতি চালু নেই।</p>{% endif %}
 <div class="total">পণ্যের মূল্য: ৳<span id="subtotal">0.00</span><br>
 ডেলিভারি চার্জ: ৳{{delivery_charge}}<br><strong>সর্বমোট: ৳<span id="grandtotal">0.00</span></strong></div>
 <p class="small">ওজন ৫০ গ্রাম করে বাড়ানো বা কমানো যাবে। অনলাইন পেমেন্ট গেটওয়ে এখনো সংযুক্ত নয়; নির্বাচিত পদ্ধতি অর্ডারে সংরক্ষিত হবে।</p>
-{% if payment_options and weights %}<button type="submit">অর্ডার নিশ্চিত করুন</button>{% endif %}
+{% if payment_options and ((unit_type == "kg" and weights) or (unit_type == "piece" and stock_piece > 0)) %}<button type="submit">অর্ডার নিশ্চিত করুন</button>{% endif %}
 </form></div>
 <script>
 const price=Number({{price|tojson}}),delivery=Number({{delivery_charge|tojson}});
-const weight=document.getElementById('weight');
-function updateTotal(){let subtotal=price*Number(weight.value||0);document.getElementById('subtotal').textContent=subtotal.toFixed(2);document.getElementById('grandtotal').textContent=(subtotal+delivery).toFixed(2)}
-weight.addEventListener('change',updateTotal);updateTotal();
+const weight=document.getElementById('weight'),piece=document.getElementById('pieceQty');
+function updateTotal(){let qty=weight?Number(weight.value||0):Number(piece?.value||0);let subtotal=price*qty;document.getElementById('subtotal').textContent=subtotal.toFixed(2);document.getElementById('grandtotal').textContent=(subtotal+delivery).toFixed(2)}
+if(weight)weight.addEventListener('change',updateTotal);if(piece)piece.addEventListener('input',updateTotal);updateTotal();
 </script></body></html>
-""", p=p, price=price, stock_kg=stock_kg, weights=[
+""", p=p, price=price, unit_type=unit_type, stock_kg=stock_kg, stock_piece=stock_piece, weights=[
     (Decimal(i) / Decimal(100)).quantize(Decimal("0.00"))
     for i in range(5, int(stock_kg * 100) + 1, 5)
 ], delivery_charge=delivery_charge, payment_options=payment_options, error=error)
