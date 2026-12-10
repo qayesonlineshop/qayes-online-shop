@@ -1,12 +1,11 @@
 import os
-import uuid
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 import psycopg
 from psycopg.rows import dict_row
 from flask import Flask, jsonify, request, render_template_string
-from werkzeug.utils import secure_filename
+import cloudinary.uploader
 
 app = Flask(__name__)
 ROOT = Path(__file__).resolve().parent
@@ -68,10 +67,22 @@ def save_image(f):
     ext = f.filename.rsplit(".", 1)[-1].lower() if "." in f.filename else ""
     if ext not in ALLOWED:
         raise ValueError("ছবি JPG, PNG, WEBP অথবা GIF হতে হবে।")
-    name = secure_filename(Path(f.filename).stem)[:35] or "product"
-    filename = f"{name}-{uuid.uuid4().hex[:10]}.{ext}"
-    f.save(UPLOAD_DIR / filename)
-    return "/static/uploads/" + filename
+
+    try:
+        result = cloudinary.uploader.upload(
+            f,
+            folder="qayes-online-shop/products",
+            resource_type="image"
+        )
+        image_url = result.get("secure_url", "")
+        if not image_url:
+            raise RuntimeError("Cloudinary secure URL পাওয়া যায়নি।")
+        return image_url
+    except Exception as e:
+        app.logger.exception("Cloudinary image upload failed")
+        raise ValueError(
+            "ছবি Cloudinary-তে আপলোড হয়নি। Render-এর CLOUDINARY_URL এবং Cloudinary API permissions পরীক্ষা করুন।"
+        ) from e
 
 
 def authorized():
@@ -116,7 +127,7 @@ footer{text-align:center;color:#8793a6;font-size:11px;padding:25px}
 <div class="heading" id="products"><h2>🔥 জনপ্রিয় পণ্য</h2><a href="#products">সব দেখুন →</a></div>
 <div class="products" id="productsGrid"><div class="empty">পণ্য লোড হচ্ছে...</div></div></main>
 <footer>© Qayes Online Shop · আপনার আস্থাই আমাদের অঙ্গীকার</footer>
-<nav class="bottom"><a href="/"><b>⌂</b>হোম</a><a href="#products"><b>▦</b>ক্যাটাগরি</a><a href="#products"><b>◇</b>অফার</a><a href="/my-orders"><b>▤</b>আমার অর্ডার</a><a href="/my-orders"><b>♙</b>প্রোফাইল</a></nav>
+<nav class="bottom"><a href="/"><b>⌂</b>হোম</a><a href="#products"><b>▦</b>ক্যাটাগরি</a><a href="#products"><b>◇</b>অফার</a><a href="/admin"><b>▤</b>আমার অর্ডার</a><a href="/admin"><b>♙</b>প্রোফাইল</a></nav>
 <script>
 let items=[];
 async function loadProducts(){try{let r=await fetch('/api/v1/products');let d=await r.json();items=d.items||[];showProducts()}catch(e){document.getElementById('productsGrid').innerHTML='<div class="empty">পণ্য লোড করা যায়নি। পরে আবার চেষ্টা করুন।</div>'}}
@@ -205,52 +216,6 @@ def delete_product(pid):
     with db() as c:
         c.execute("UPDATE products SET active=0 WHERE id=%s", (pid,))
     return jsonify(ok=True)
-
-
-@app.route("/my-orders", methods=["GET", "POST"])
-def my_orders():
-    order = None
-    error = ""
-    if request.method == "POST":
-        try:
-            order_id = int(request.form.get("order_id", "0"))
-            phone = request.form.get("phone", "").strip()
-            if not order_id or not phone:
-                raise ValueError()
-            with db() as c:
-                order = c.execute("""
-                    SELECT orders.*, products.name AS product_name
-                    FROM orders LEFT JOIN products ON products.id=orders.product_id
-                    WHERE orders.id=%s AND regexp_replace(COALESCE(orders.phone,''), '\\D', '', 'g')
-                          = regexp_replace(%s, '\\D', '', 'g')
-                """, (order_id, phone)).fetchone()
-            if not order:
-                error = "অর্ডার নম্বর বা মোবাইল নম্বর সঠিক নয়।"
-        except (ValueError, TypeError):
-            error = "সঠিক অর্ডার নম্বর ও মোবাইল নম্বর দিন।"
-    return render_template_string("""
-    <!doctype html><html lang="bn"><meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>আমার অর্ডার — Qayes Online Shop</title>
-    <body style="font-family:Arial;background:#f4f7ff;padding:18px;color:#10234b">
-    <main style="max-width:520px;margin:20px auto;background:white;padding:22px;border-radius:16px">
-    <h2>আমার অর্ডার</h2>
-    <p>অর্ডারের অবস্থা দেখতে অর্ডার নম্বর ও অর্ডারের সময় দেওয়া মোবাইল নম্বর লিখুন।</p>
-    {% if error %}<p style="color:#b42318">{{error}}</p>{% endif %}
-    <form method="post">
-      <label>অর্ডার নম্বর</label><input name="order_id" type="number" min="1" required style="width:100%;padding:12px;box-sizing:border-box;margin:6px 0 12px">
-      <label>মোবাইল নম্বর</label><input name="phone" type="tel" required style="width:100%;padding:12px;box-sizing:border-box;margin:6px 0 12px">
-      <button style="padding:12px 18px;background:#0756a8;color:white;border:0;border-radius:8px">অর্ডার দেখুন</button>
-    </form>
-    {% if order %}
-    <hr><h3>অর্ডার #{{order.id}}</h3>
-    <p>পণ্য: {{order.product_name or 'পণ্য'}}</p>
-    <p>পরিমাণ: {{order.weight_kg ~ ' কেজি' if order.quantity_unit=='kg' and order.weight_kg is not none else (order.quantity or 0) ~ ' পিস'}}</p>
-    <p>সর্বমোট: ৳{{order.total}}</p><p>পেমেন্ট: {{order.payment_method}}</p>
-    <p>অর্ডারের অবস্থা: <b>{{order.status or 'Pending'}}</b></p>
-    {% endif %}
-    <p><a href="/">দোকানে ফিরে যান</a></p></main></body></html>
-    """, order=order, error=error)
 
 
 @app.route("/admin", methods=["GET", "POST"])
@@ -477,13 +442,12 @@ def order_product(pid):
                 subtotal = (price * chosen_qty).quantize(Decimal("0.01"))
                 total = subtotal + delivery_charge
                 stored_qty = int(weight * 1000) if unit_type == "kg" else piece_qty
-                cur = c.execute("""INSERT INTO orders
+                c.execute("""INSERT INTO orders
                     (product_id,customer_name,phone,address,quantity,total,
                      payment_method,delivery_charge,weight_kg,quantity_unit)
-                    VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
+                    VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
                     (pid, name, phone, address, stored_qty, total,
                      payment_method, delivery_charge, weight if unit_type == "kg" else None, unit_type))
-                order_id = cur.fetchone()["id"]
                 if unit_type == "kg":
                     c.execute("UPDATE products SET stock_kg=stock_kg-%s WHERE id=%s", (weight, pid))
                 else:
@@ -494,10 +458,9 @@ def order_product(pid):
                 <body style="font-family:Arial;background:#f4f6fa;padding:20px">
                 <div style="background:white;padding:24px;border-radius:18px;max-width:520px;margin:30px auto">
                 <h2>✓ অর্ডার গ্রহণ করা হয়েছে</h2><p>ধন্যবাদ! আপনার অর্ডারটি সফলভাবে জমা হয়েছে।</p>
-                <p>আপনার অর্ডার নম্বর: <b>#{{order_id}}</b> (এটি সংরক্ষণ করুন)</p>
-                <p>পরিমাণ: <b>{{quantity_label}}</b></p><p>পণ্যের মূল্য: ৳{{subtotal}}</p>
+                <p>পরিমাণ: <b>{{weight}} কেজি</b></p><p>পণ্যের মূল্য: ৳{{subtotal}}</p>
                 <p>পেমেন্ট পদ্ধতি: {{payment_method}}</p><p>ডেলিভারি চার্জ: ৳{{delivery_charge}}</p>
-                <h3>সর্বমোট: ৳{{total}}</h3><a href="/my-orders">আমার অর্ডার দেখুন</a> · <a href="/">দোকানে ফিরে যান</a>
+                <h3>সর্বমোট: ৳{{total}}</h3><a href="/">দোকানে ফিরে যান</a>
                 </div></body></html>
                 """, payment_method=payment_method, weight=weight,
                      subtotal=subtotal, delivery_charge=delivery_charge, total=total)
