@@ -1,11 +1,12 @@
 import os
+import uuid
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 import psycopg
 from psycopg.rows import dict_row
 from flask import Flask, jsonify, request, render_template_string
-import cloudinary.uploader
+from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
 ROOT = Path(__file__).resolve().parent
@@ -67,22 +68,10 @@ def save_image(f):
     ext = f.filename.rsplit(".", 1)[-1].lower() if "." in f.filename else ""
     if ext not in ALLOWED:
         raise ValueError("ছবি JPG, PNG, WEBP অথবা GIF হতে হবে।")
-
-    try:
-        result = cloudinary.uploader.upload(
-            f,
-            folder="qayes-online-shop/products",
-            resource_type="image"
-        )
-        image_url = result.get("secure_url", "")
-        if not image_url:
-            raise RuntimeError("Cloudinary secure URL পাওয়া যায়নি।")
-        return image_url
-    except Exception as e:
-        app.logger.exception("Cloudinary image upload failed")
-        raise ValueError(
-            "ছবি Cloudinary-তে আপলোড হয়নি। Render-এর CLOUDINARY_URL এবং Cloudinary API permissions পরীক্ষা করুন।"
-        ) from e
+    name = secure_filename(Path(f.filename).stem)[:35] or "product"
+    filename = f"{name}-{uuid.uuid4().hex[:10]}.{ext}"
+    f.save(UPLOAD_DIR / filename)
+    return "/static/uploads/" + filename
 
 
 def authorized():
@@ -127,7 +116,7 @@ footer{text-align:center;color:#8793a6;font-size:11px;padding:25px}
 <div class="heading" id="products"><h2>🔥 জনপ্রিয় পণ্য</h2><a href="#products">সব দেখুন →</a></div>
 <div class="products" id="productsGrid"><div class="empty">পণ্য লোড হচ্ছে...</div></div></main>
 <footer>© Qayes Online Shop · আপনার আস্থাই আমাদের অঙ্গীকার</footer>
-<nav class="bottom"><a href="/"><b>⌂</b>হোম</a><a href="#products"><b>▦</b>ক্যাটাগরি</a><a href="#products"><b>◇</b>অফার</a><a href="/admin"><b>▤</b>আমার অর্ডার</a><a href="/admin"><b>♙</b>প্রোফাইল</a></nav>
+<nav class="bottom"><a href="/"><b>⌂</b>হোম</a><a href="#products"><b>▦</b>ক্যাটাগরি</a><a href="#products"><b>◇</b>অফার</a><a href="/my-orders"><b>▤</b>আমার অর্ডার</a><a href="/my-orders"><b>♙</b>প্রোফাইল</a></nav>
 <script>
 let items=[];
 async function loadProducts(){try{let r=await fetch('/api/v1/products');let d=await r.json();items=d.items||[];showProducts()}catch(e){document.getElementById('productsGrid').innerHTML='<div class="empty">পণ্য লোড করা যায়নি। পরে আবার চেষ্টা করুন।</div>'}}
@@ -218,6 +207,52 @@ def delete_product(pid):
     return jsonify(ok=True)
 
 
+@app.route("/my-orders", methods=["GET", "POST"])
+def my_orders():
+    order = None
+    error = ""
+    if request.method == "POST":
+        try:
+            order_id = int(request.form.get("order_id", "0"))
+            phone = request.form.get("phone", "").strip()
+            if not order_id or not phone:
+                raise ValueError()
+            with db() as c:
+                order = c.execute("""
+                    SELECT orders.*, products.name AS product_name
+                    FROM orders LEFT JOIN products ON products.id=orders.product_id
+                    WHERE orders.id=%s AND regexp_replace(COALESCE(orders.phone,''), '\\D', '', 'g')
+                          = regexp_replace(%s, '\\D', '', 'g')
+                """, (order_id, phone)).fetchone()
+            if not order:
+                error = "অর্ডার নম্বর বা মোবাইল নম্বর সঠিক নয়।"
+        except (ValueError, TypeError):
+            error = "সঠিক অর্ডার নম্বর ও মোবাইল নম্বর দিন।"
+    return render_template_string("""
+    <!doctype html><html lang="bn"><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>আমার অর্ডার — Qayes Online Shop</title>
+    <body style="font-family:Arial;background:#f4f7ff;padding:18px;color:#10234b">
+    <main style="max-width:520px;margin:20px auto;background:white;padding:22px;border-radius:16px">
+    <h2>আমার অর্ডার</h2>
+    <p>অর্ডারের অবস্থা দেখতে অর্ডার নম্বর ও অর্ডারের সময় দেওয়া মোবাইল নম্বর লিখুন।</p>
+    {% if error %}<p style="color:#b42318">{{error}}</p>{% endif %}
+    <form method="post">
+      <label>অর্ডার নম্বর</label><input name="order_id" type="number" min="1" required style="width:100%;padding:12px;box-sizing:border-box;margin:6px 0 12px">
+      <label>মোবাইল নম্বর</label><input name="phone" type="tel" required style="width:100%;padding:12px;box-sizing:border-box;margin:6px 0 12px">
+      <button style="padding:12px 18px;background:#0756a8;color:white;border:0;border-radius:8px">অর্ডার দেখুন</button>
+    </form>
+    {% if order %}
+    <hr><h3>অর্ডার #{{order.id}}</h3>
+    <p>পণ্য: {{order.product_name or 'পণ্য'}}</p>
+    <p>পরিমাণ: {{order.weight_kg ~ ' কেজি' if order.quantity_unit=='kg' and order.weight_kg is not none else (order.quantity or 0) ~ ' পিস'}}</p>
+    <p>সর্বমোট: ৳{{order.total}}</p><p>পেমেন্ট: {{order.payment_method}}</p>
+    <p>অর্ডারের অবস্থা: <b>{{order.status or 'Pending'}}</b></p>
+    {% endif %}
+    <p><a href="/">দোকানে ফিরে যান</a></p></main></body></html>
+    """, order=order, error=error)
+
+
 @app.route("/admin", methods=["GET", "POST"])
 def admin():
     msg, key = "", request.form.get("admin_key", "")
@@ -284,25 +319,31 @@ def admin():
     html = r"""<!doctype html><html lang="bn"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Qayes Admin</title>
 <style>
-body{font-family:Arial;background:#f3f5f7;padding:14px;color:#222}
-.box{background:white;padding:16px;border-radius:12px;margin:12px 0}
-input,textarea,select{box-sizing:border-box;width:100%;padding:11px;border:1px solid #bbb;border-radius:6px}
-label{display:block;margin:10px 0 5px}
-button{background:#111;color:white;border:0;padding:11px;border-radius:7px;margin-top:10px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.check{display:flex;align-items:center;gap:8px}.check input{width:auto}
-.msg{background:#e4f6e7;padding:10px;border-radius:6px}
-.item{border-top:1px solid #ddd;padding:12px 0}
-.item img{width:110px;height:110px;object-fit:contain}
-.order{border-top:1px solid #ddd;padding:14px 0;overflow-wrap:anywhere}
-.order p{margin:7px 0;line-height:1.45}
-.small{color:#666;font-size:13px}
-.status-form{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
-.status-form button{margin:0}
-@media(max-width:420px){body{padding:8px}.box{padding:12px}.status-form{grid-template-columns:1fr}}
+:root{--navy:#061d43;--blue:#0877d8;--orange:#ff8500;--pale:#f2f6ff;--ink:#14284d}
+*{box-sizing:border-box}body{font-family:Arial,'Noto Sans Bengali',sans-serif;background:var(--pale);padding:22px;margin:0;color:var(--ink);max-width:1440px;margin-inline:auto}
+h2{margin:0 0 18px;padding:20px 24px;border-radius:16px;color:#fff;background:linear-gradient(110deg,#031b43,#0757a9 70%,#ff8500);box-shadow:0 8px 24px #082e5c20;font-size:clamp(20px,3vw,30px)}
+h3{color:#092b5b;margin:0 0 14px;font-size:18px}
+.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.box{background:#fff;padding:20px;border:1px solid #e0e8f5;border-radius:16px;margin:14px 0;box-shadow:0 5px 18px #17345b0c;min-width:0}
+input,textarea,select{box-sizing:border-box;width:100%;padding:12px;border:1px solid #d5dfed;border-radius:9px;background:#fff;color:#15294c;font:inherit;max-width:100%}
+input:focus,textarea:focus,select:focus{outline:2px solid #b8d9ff;border-color:#0877d8}
+label{display:block;margin:11px 0 5px;font-size:13px;font-weight:700;color:#34496b}
+button{background:linear-gradient(100deg,#0756a8,#087be1,#ff9200);color:white;border:0;padding:12px 17px;border-radius:9px;margin-top:10px;font-weight:700;cursor:pointer;box-shadow:0 4px 10px #0756a822}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.check{display:flex;align-items:center;gap:8px;background:#f4f8ff;border-radius:9px;padding:10px}.check input{width:auto}
+.msg{background:#e3f8eb;color:#08713a;padding:13px 16px;border-radius:10px;border:1px solid #bce8cb;font-weight:700}
+.item{border:1px solid #e5ebf4;border-radius:12px;padding:14px;margin:12px 0;background:#fbfdff;overflow-wrap:anywhere}
+.item img{width:110px;height:110px;object-fit:contain;background:#f1f5fb;border-radius:9px}
+.order{border:1px solid #e2eaf5;background:#fbfdff;border-radius:13px;padding:16px;margin:13px 0;overflow-wrap:anywhere}
+.order p{margin:7px 0;line-height:1.5}.small{color:#66758e;font-size:12px}
+.status-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
+.status-form button{margin:0;white-space:nowrap}
+@media(max-width:760px){body{padding:12px}.admin-grid{grid-template-columns:1fr}.box{padding:15px}h2{padding:17px}}
+@media(max-width:430px){.grid{grid-template-columns:1fr 1fr}.status-form{grid-template-columns:1fr}.status-form button{width:100%}.box{padding:13px}.order{padding:12px}}
 </style>
-<h2>Qayes Online Shop — Admin</h2>
+<h2>🛍️ Qayes Online Shop — অ্যাডমিন প্যানেল</h2>
 {% if msg %}<p class="msg">{{msg}}</p>{% endif %}
+<div class="admin-grid">
 <div class="box"><form method="post" enctype="multipart/form-data">
 <label>Admin Key</label><input type="password" name="admin_key" value="{{key}}" required>
 <h3>Shop Settings</h3><label>Shop Name</label><input name="shop_name" value="{{s.get('shop_name','Qayes Online Shop')}}">
@@ -324,6 +365,7 @@ button{background:#111;color:white;border:0;padding:11px;border-radius:7px;margi
 <label>পণ্যের ছবি</label><input type="file" name="image" accept="image/png,image/jpeg,image/webp,image/gif">
 <p>সর্বোচ্চ 5 MB · JPG, PNG, WEBP বা GIF</p><label>অথবা Image URL</label><input name="image_url">
 <button name="action" value="add">Add Product</button></form></div>
+</div>
 
 <div class="box"><h3>পণ্য পরিচালনা ({{rows|length}})</h3>
 {% for p in rows %}<div class="item">
@@ -442,12 +484,13 @@ def order_product(pid):
                 subtotal = (price * chosen_qty).quantize(Decimal("0.01"))
                 total = subtotal + delivery_charge
                 stored_qty = int(weight * 1000) if unit_type == "kg" else piece_qty
-                c.execute("""INSERT INTO orders
+                cur = c.execute("""INSERT INTO orders
                     (product_id,customer_name,phone,address,quantity,total,
                      payment_method,delivery_charge,weight_kg,quantity_unit)
-                    VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+                    VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
                     (pid, name, phone, address, stored_qty, total,
                      payment_method, delivery_charge, weight if unit_type == "kg" else None, unit_type))
+                order_id = cur.fetchone()["id"]
                 if unit_type == "kg":
                     c.execute("UPDATE products SET stock_kg=stock_kg-%s WHERE id=%s", (weight, pid))
                 else:
@@ -458,9 +501,10 @@ def order_product(pid):
                 <body style="font-family:Arial;background:#f4f6fa;padding:20px">
                 <div style="background:white;padding:24px;border-radius:18px;max-width:520px;margin:30px auto">
                 <h2>✓ অর্ডার গ্রহণ করা হয়েছে</h2><p>ধন্যবাদ! আপনার অর্ডারটি সফলভাবে জমা হয়েছে।</p>
-                <p>পরিমাণ: <b>{{weight}} কেজি</b></p><p>পণ্যের মূল্য: ৳{{subtotal}}</p>
+                <p>আপনার অর্ডার নম্বর: <b>#{{order_id}}</b> (এটি সংরক্ষণ করুন)</p>
+                <p>পরিমাণ: <b>{{quantity_label}}</b></p><p>পণ্যের মূল্য: ৳{{subtotal}}</p>
                 <p>পেমেন্ট পদ্ধতি: {{payment_method}}</p><p>ডেলিভারি চার্জ: ৳{{delivery_charge}}</p>
-                <h3>সর্বমোট: ৳{{total}}</h3><a href="/">দোকানে ফিরে যান</a>
+                <h3>সর্বমোট: ৳{{total}}</h3><a href="/my-orders">আমার অর্ডার দেখুন</a> · <a href="/">দোকানে ফিরে যান</a>
                 </div></body></html>
                 """, payment_method=payment_method, weight=weight,
                      subtotal=subtotal, delivery_charge=delivery_charge, total=total)
