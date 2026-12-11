@@ -1,12 +1,12 @@
 import os
-import uuid
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 import psycopg
+import cloudinary
+import cloudinary.uploader
 from psycopg.rows import dict_row
 from flask import Flask, jsonify, request, render_template_string, send_from_directory
-from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
 ROOT = Path(__file__).resolve().parent
@@ -16,6 +16,9 @@ app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
 
 DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
 ADMIN_KEY = os.environ.get("ADMIN_KEY", "change-me")
+CLOUDINARY_URL = os.environ.get("CLOUDINARY_URL", "").strip()
+if CLOUDINARY_URL:
+    cloudinary.config(cloudinary_url=CLOUDINARY_URL)
 ALLOWED = {"jpg", "jpeg", "png", "webp", "gif"}
 ORDER_STATUSES = {"Pending", "Confirmed", "Delivered", "Cancelled"}
 
@@ -63,15 +66,33 @@ def settings():
 
 
 def save_image(f):
+    """Upload a product image to Cloudinary and return its permanent HTTPS URL."""
     if not f or not f.filename:
         return ""
+
     ext = f.filename.rsplit(".", 1)[-1].lower() if "." in f.filename else ""
     if ext not in ALLOWED:
         raise ValueError("ছবি JPG, PNG, WEBP অথবা GIF হতে হবে।")
-    name = secure_filename(Path(f.filename).stem)[:35] or "product"
-    filename = f"{name}-{uuid.uuid4().hex[:10]}.{ext}"
-    f.save(UPLOAD_DIR / filename)
-    return "/uploads/" + filename
+
+    if not CLOUDINARY_URL:
+        raise ValueError("Render Environment-এ CLOUDINARY_URL সেট করা নেই।")
+
+    try:
+        f.stream.seek(0)
+        result = cloudinary.uploader.upload(
+            f.stream,
+            folder="qayes-online-shop/products",
+            resource_type="image",
+            allowed_formats=sorted(ALLOWED),
+            secure=True
+        )
+        image_url = result.get("secure_url")
+        if not image_url:
+            raise RuntimeError("Cloudinary did not return a secure image URL")
+        return image_url
+    except Exception as exc:
+        app.logger.exception("Cloudinary image upload failed")
+        raise ValueError("ছবি আপলোড হয়নি। Cloudinary সেটিংস বা ইন্টারনেট সংযোগ পরীক্ষা করুন।") from exc
 
 
 def authorized():
@@ -186,27 +207,42 @@ def api_add_product():
 def edit_product(pid):
     if not authorized():
         return jsonify(error="Unauthorized"), 401
-    d = request.form if request.form else (request.get_json(silent=True) or {})
+
+    d = request.form.copy() if request.form else (request.get_json(silent=True) or {})
+
+    # A newly selected file takes priority over the old image URL in the form.
     try:
-        if request.files.get("image"):
-            d = d.copy()
-            d["image_url"] = save_image(request.files["image"])
+        uploaded_file = request.files.get("image")
+        if uploaded_file and uploaded_file.filename:
+            d["image_url"] = save_image(uploaded_file)
     except ValueError as e:
         return jsonify(error=str(e)), 400
+
     fields = [k for k in ("name", "category", "description", "price_bdt",
                           "image_url", "active", "stock_kg", "unit_type", "stock") if k in d]
+
     if "stock_kg" in d:
         try:
             d["stock_kg"] = Decimal(str(d["stock_kg"]))
             if d["stock_kg"] < 0:
-                raise ValueError("স্টক ঋণাত্মক হতে পারে না।")
+                raise ValueError()
         except (InvalidOperation, TypeError, ValueError):
             return jsonify(error="স্টকের পরিমাণ সঠিক নয়।"), 400
-    if fields:
-        with db() as c:
-            c.execute("UPDATE products SET " + ",".join(k+"=%s" for k in fields) +
-                      " WHERE id=%s", [d[k] for k in fields] + [pid])
-    return jsonify(ok=True)
+
+    if not fields:
+        return jsonify(error="পরিবর্তনের কোনো তথ্য পাওয়া যায়নি।"), 400
+
+    with db() as c:
+        assignments = ",".join(k + "=%s" for k in fields)
+        updated = c.execute(
+            "UPDATE products SET " + assignments + " WHERE id=%s RETURNING id, image_url",
+            [d[k] for k in fields] + [pid]
+        ).fetchone()
+
+    if not updated:
+        return jsonify(error="পণ্যটি পাওয়া যায়নি।"), 404
+
+    return jsonify(ok=True, id=updated["id"], image_url=updated["image_url"])
 
 
 @app.delete("/api/v1/admin/products/<int:pid>")
@@ -412,11 +448,44 @@ function syncAdminKey(){
   document.querySelectorAll('input[type="hidden"][name="admin_key"]').forEach(el => el.value = value);
 }
 if (visibleAdminKey) { visibleAdminKey.addEventListener('input', syncAdminKey); syncAdminKey(); }
-async function editProduct(e,id){e.preventDefault();let f=e.target;let key=f.elements.admin_key.value;
-let data=new FormData(f);let unit=data.get('unit_type');let stock=Number(data.get('stock')||0);
-if(unit==='kg'){data.set('stock_kg',String(stock));data.delete('stock');}else{data.set('stock',String(Math.floor(stock)));data.set('stock_kg','0');}
-let r=await fetch('/api/v1/admin/products/'+id,{method:'PUT',headers:{'X-Admin-Key':key},body:data});
-let d=await r.json();alert(r.ok?'পণ্যের তথ্য আপডেট হয়েছে।':(d.error||'আপডেট করা যায়নি।'));if(r.ok)location.reload();return false}
+async function editProduct(e,id){
+  e.preventDefault();
+  const form=e.target;
+  const button=form.querySelector('button[type="submit"]');
+  const originalText=button.textContent;
+  button.disabled=true;
+  button.textContent='সংরক্ষণ হচ্ছে...';
+  try{
+    const data=new FormData(form);
+    const unit=data.get('unit_type');
+    const stock=Number(data.get('stock')||0);
+    if(unit==='kg'){
+      data.set('stock_kg',String(stock));
+      data.delete('stock');
+    }else{
+      data.set('stock',String(Math.floor(stock)));
+      data.set('stock_kg','0');
+    }
+    const response=await fetch('/api/v1/admin/products/'+id,{
+      method:'PUT',
+      headers:{'X-Admin-Key':form.elements.admin_key.value},
+      body:data
+    });
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok){
+      alert(result.error||'আপডেট করা যায়নি। আবার চেষ্টা করুন।');
+      return false;
+    }
+    alert(result.image_url?'পণ্যের তথ্য ও ছবি সফলভাবে আপডেট হয়েছে।':'পণ্যের তথ্য আপডেট হয়েছে।');
+    location.reload();
+  }catch(error){
+    alert('সার্ভারের সঙ্গে যোগাযোগ করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।');
+  }finally{
+    button.disabled=false;
+    button.textContent=originalText;
+  }
+  return false;
+}
 async function deleteProduct(id){if(!confirm('এই পণ্যটি তালিকা থেকে সরাবেন? পুরোনো অর্ডার থাকবে।'))return;
 let key=document.querySelector('.edit-form input[name=admin_key]').value;
 let r=await fetch('/api/v1/admin/products/'+id,{method:'DELETE',headers:{'X-Admin-Key':key}});
