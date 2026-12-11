@@ -5,7 +5,7 @@ from pathlib import Path
 
 import psycopg
 from psycopg.rows import dict_row
-from flask import Flask, jsonify, request, render_template_string
+from flask import Flask, jsonify, request, render_template_string, send_from_directory
 from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
@@ -71,7 +71,7 @@ def save_image(f):
     name = secure_filename(Path(f.filename).stem)[:35] or "product"
     filename = f"{name}-{uuid.uuid4().hex[:10]}.{ext}"
     f.save(UPLOAD_DIR / filename)
-    return "/static/uploads/" + filename
+    return "/uploads/" + filename
 
 
 def authorized():
@@ -101,7 +101,7 @@ def home():
 .products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{background:white;border:1px solid #dce4f2;border-radius:18px;padding:9px;box-shadow:0 4px 14px #18345b12;min-width:0;position:relative}
 .pic{height:clamp(145px,28vw,250px);background:linear-gradient(145deg,#edf3ff,#fff);border-radius:13px;display:grid;place-items:center;overflow:hidden}.pic img{width:100%;height:100%;object-fit:contain}.fallback{font-size:60px;color:#b6c9e4}
 .flag{position:absolute;top:17px;left:13px;background:linear-gradient(90deg,#075de1,#08a8ff);color:white;padding:6px 12px;border-radius:5px 16px 5px 5px;font-weight:bold;font-size:12px}.heart{position:absolute;right:16px;top:14px;font-size:25px;color:#08234e}
-.card h3{font-size:15px;margin:10px 5px 6px;min-height:34px}.meta{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:0 5px 8px}.price{font-size:22px;color:#f16b13;font-weight:900}.unit{font-size:11px;color:#69758a}.stock{font-size:11px;background:#e2f9e9;color:#087b31;border-radius:20px;padding:5px 8px;white-space:nowrap}
+.card h3{font-size:15px;margin:10px 5px 6px;min-height:34px}.description{font-size:12px;line-height:1.55;color:#64748b;margin:0 5px 9px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.meta{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:0 5px 8px}.price{font-size:22px;color:#f16b13;font-weight:900}.unit{font-size:11px;color:#69758a}.stock{font-size:11px;background:#e2f9e9;color:#087b31;border-radius:20px;padding:5px 8px;white-space:nowrap}
 .buy{display:block;text-align:center;text-decoration:none;color:#fff;font-weight:bold;padding:12px 7px;border-radius:25px;background:linear-gradient(100deg,#0756a8,#087be1,#ff9a00);font-size:14px}
 .empty{grid-column:1/-1;text-align:center;background:white;border-radius:15px;padding:35px;color:#68758a}
 .bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -4px 18px #17345b17;display:flex;justify-content:space-around;padding:9px 3px calc(8px + env(safe-area-inset-bottom));z-index:5}.bottom a{text-decoration:none;color:#09275b;text-align:center;font-weight:bold;font-size:12px;flex:1}.bottom b{display:block;font-size:25px;color:#075ec3;margin-bottom:2px}
@@ -122,9 +122,14 @@ let items=[];
 async function loadProducts(){try{let r=await fetch('/api/v1/products');let d=await r.json();items=d.items||[];showProducts()}catch(e){document.getElementById('productsGrid').innerHTML='<div class="empty">পণ্য লোড করা যায়নি। পরে আবার চেষ্টা করুন।</div>'}}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function showProducts(){let q=document.getElementById('search').value.toLowerCase();let a=items.filter(p=>(p.name||'').toLowerCase().includes(q)||(p.category||'').toLowerCase().includes(q));let grid=document.getElementById('productsGrid');
-grid.innerHTML=a.length?a.map((p,i)=>`<article class="card"><span class="flag">${i===0?'বেস্ট সেলার':'জনপ্রিয়'}</span><span class="heart">♡</span><div class="pic">${p.image_url?`<img src="${esc(p.image_url)}" onerror="this.style.display='none'">`:'<span class="fallback">✿</span>'}</div><h3>${esc(p.name)}</h3><div class="meta"><span><span class="price">৳${Number(p.price_bdt||0).toFixed(0)}</span><span class="unit"> / ${p.unit_type==="piece"?"পিস":"কেজি"}</span></span><span class="stock">✓ ${p.unit_type==="piece"?Number(p.stock||0)+" পিস স্টক":Number(p.stock_kg??p.stock??0).toFixed(2)+" কেজি স্টক"}</span></div><a class="buy" href="/order/${p.id}">🛒 অর্ডার করুন</a></article>`).join(''):'<div class="empty">কোনো পণ্য পাওয়া যায়নি।</div>'}
+grid.innerHTML=a.length?a.map((p,i)=>`<article class="card"><span class="flag">${i===0?'বেস্ট সেলার':'জনপ্রিয়'}</span><span class="heart">♡</span><div class="pic">${p.image_url?`<img src="${esc(p.image_url)}" onerror="this.remove();this.parentElement.insertAdjacentHTML('beforeend','<span class=fallback>✿</span>')">`:'<span class="fallback">✿</span>'}</div><h3>${esc(p.name)}</h3>${p.description?'<p class="description">'+esc(p.description)+'</p>':''}<div class="meta"><span><span class="price">৳${Number(p.price_bdt||0).toFixed(0)}</span><span class="unit"> / ${p.unit_type==="piece"?"পিস":"কেজি"}</span></span><span class="stock">✓ ${p.unit_type==="piece"?Number(p.stock||0)+" পিস স্টক":Number(p.stock_kg??p.stock??0).toFixed(2)+" কেজি স্টক"}</span></div><a class="buy" href="/order/${p.id}">🛒 অর্ডার করুন</a></article>`).join(''):'<div class="empty">কোনো পণ্য পাওয়া যায়নি।</div>'}
 loadProducts();
 </script></body></html>"""
+
+
+@app.get("/uploads/<path:filename>")
+def uploaded_file(filename):
+    return send_from_directory(UPLOAD_DIR, filename)
 
 
 @app.get("/health")
@@ -181,7 +186,13 @@ def api_add_product():
 def edit_product(pid):
     if not authorized():
         return jsonify(error="Unauthorized"), 401
-    d = request.get_json(silent=True) or {}
+    d = request.form if request.form else (request.get_json(silent=True) or {})
+    try:
+        if request.files.get("image"):
+            d = d.copy()
+            d["image_url"] = save_image(request.files["image"])
+    except ValueError as e:
+        return jsonify(error=str(e)), 400
     fields = [k for k in ("name", "category", "description", "price_bdt",
                           "image_url", "active", "stock_kg", "unit_type", "stock") if k in d]
     if "stock_kg" in d:
@@ -204,6 +215,18 @@ def delete_product(pid):
         return jsonify(error="Unauthorized"), 401
     with db() as c:
         c.execute("UPDATE products SET active=0 WHERE id=%s", (pid,))
+    return jsonify(ok=True)
+
+
+@app.delete("/api/v1/admin/orders/<int:order_id>")
+def delete_order(order_id):
+    if not authorized():
+        return jsonify(error="Unauthorized"), 401
+    with db() as c:
+        cur = c.execute("DELETE FROM orders WHERE id=%s RETURNING id", (order_id,))
+        deleted = cur.fetchone()
+    if not deleted:
+        return jsonify(error="অর্ডারটি পাওয়া যায়নি।"), 404
     return jsonify(ok=True)
 
 
@@ -319,11 +342,16 @@ def admin():
     html = r"""<!doctype html><html lang="bn"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Qayes Admin</title>
 <style>
-body{font-family:Arial;background:#f3f5f7;padding:14px;color:#222}
-.box{background:white;padding:16px;border-radius:12px;margin:12px 0}
-input,textarea,select{box-sizing:border-box;width:100%;padding:11px;border:1px solid #bbb;border-radius:6px}
+body{font-family:Arial,'Noto Sans Bengali',sans-serif;background:linear-gradient(135deg,#eef4ff,#f7f9fd);padding:18px;color:#10234b;max-width:1180px;margin:auto}
+.box{background:white;padding:20px;border:1px solid #e2eaf5;border-radius:16px;margin:15px 0;box-shadow:0 5px 18px #12345b0d}
+body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+body>h2{grid-column:1/-1}
+body>.msg{grid-column:1/-1}
+body>.box:nth-of-type(3),body>.box:nth-of-type(4){grid-column:1/-1}
+@media(max-width:760px){body{display:block;padding:10px}.box{padding:14px}.status-form{grid-template-columns:1fr}}
+input,textarea,select{box-sizing:border-box;width:100%;padding:12px;border:1px solid #d8e2f0;border-radius:9px;background:#fbfdff}
 label{display:block;margin:10px 0 5px}
-button{background:#111;color:white;border:0;padding:11px;border-radius:7px;margin-top:10px}
+button{background:linear-gradient(100deg,#0756a8,#087be1);color:white;border:0;padding:11px 15px;border-radius:9px;margin-top:10px;font-weight:700;cursor:pointer}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .check{display:flex;align-items:center;gap:8px}.check input{width:auto}
 .msg{background:#e4f6e7;padding:10px;border-radius:6px}
@@ -332,11 +360,11 @@ button{background:#111;color:white;border:0;padding:11px;border-radius:7px;margi
 .order{border-top:1px solid #ddd;padding:14px 0;overflow-wrap:anywhere}
 .order p{margin:7px 0;line-height:1.45}
 .small{color:#666;font-size:13px}
-.status-form{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
+.status-form{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:end}
 .status-form button{margin:0}
 @media(max-width:420px){body{padding:8px}.box{padding:12px}.status-form{grid-template-columns:1fr}}
 </style>
-<h2>Qayes Online Shop — Admin</h2>
+<h2 style="background:linear-gradient(110deg,#06295e,#0876d5);color:#fff;padding:22px 24px;border-radius:16px">Qayes Online Shop — Admin Dashboard</h2>
 {% if msg %}<p class="msg">{{msg}}</p>{% endif %}
 <div class="box"><form method="post" enctype="multipart/form-data">
 <label>Admin Key</label><input type="password" name="admin_key" value="{{key}}" required>
@@ -364,7 +392,7 @@ button{background:#111;color:white;border:0;padding:11px;border-radius:7px;margi
 {% for p in rows %}<div class="item">
 {% if p['image_url'] %}<img src="{{p['image_url']}}"><br>{% endif %}
 <strong>{{p['name']}}</strong><br>৳{{p['price_bdt']}} / {{'কেজি' if p['unit_type']=='kg' else 'পিস'}} · স্টক: {{p['stock_kg'] or 0 if p['unit_type']=='kg' else p['stock' ]}} {{'কেজি' if p['unit_type']=='kg' else 'পিস'}}
-<form class="edit-form" onsubmit="return editProduct(event,{{p['id']}})">
+<form class="edit-form" enctype="multipart/form-data" onsubmit="return editProduct(event,{{p['id']}})">
 <input type="hidden" name="admin_key" value="{{key}}">
 <label>পণ্যের নাম</label><input name="name" value="{{p['name']}}" required>
 <label>ক্যাটাগরি</label><input name="category" value="{{p['category'] or ''}}">
@@ -372,20 +400,24 @@ button{background:#111;color:white;border:0;padding:11px;border-radius:7px;margi
 <label>বিক্রির ধরন</label><select name="unit_type"><option value="kg" {% if p['unit_type']=='kg' %}selected{% endif %}>কেজি</option><option value="piece" {% if p['unit_type']=='piece' %}selected{% endif %}>পিস</option></select>
 <div class="grid"><div><label>এককপ্রতি দাম (৳)</label><input name="price_bdt" type="number" min="0" step="0.01" value="{{p['price_bdt']}}" required></div>
 <div><label>স্টক (কেজি/পিস)</label><input name="stock" type="number" min="0" step="0.05" value="{{p['stock_kg'] if p['unit_type']=='kg' else p['stock']}}" required></div></div>
-<label>ছবির URL</label><input name="image_url" value="{{p['image_url'] or ''}}">
+<label>নতুন ছবি আপলোড করুন</label><input type="file" name="image" accept="image/png,image/jpeg,image/webp,image/gif"><label>অথবা ছবির URL</label><input name="image_url" value="{{p['image_url'] or ''}}">
 <button type="submit">পরিবর্তন সংরক্ষণ</button>
 <button type="button" onclick="deleteProduct({{p['id']}})" style="background:#b42318">পণ্য সরান</button>
 </form></div>{% else %}<p>এখনো কোনো পণ্য নেই।</p>{% endfor %}</div>
 <script>
-async function editProduct(e,id){e.preventDefault();let f=e.target;let key=f.admin_key.value;
-let data={};['name','category','description','price_bdt','stock','image_url','unit_type'].forEach(k=>data[k]=f.elements[k].value);
-if(data.unit_type==='kg'){data.stock_kg=Number(data.stock);delete data.stock;}else{data.stock=Math.floor(Number(data.stock));data.stock_kg=0;}
-let r=await fetch('/api/v1/admin/products/'+id,{method:'PUT',headers:{'Content-Type':'application/json','X-Admin-Key':key},body:JSON.stringify(data)});
+async function editProduct(e,id){e.preventDefault();let f=e.target;let key=f.elements.admin_key.value;
+let data=new FormData(f);let unit=data.get('unit_type');let stock=Number(data.get('stock')||0);
+if(unit==='kg'){data.set('stock_kg',String(stock));data.delete('stock');}else{data.set('stock',String(Math.floor(stock)));data.set('stock_kg','0');}
+let r=await fetch('/api/v1/admin/products/'+id,{method:'PUT',headers:{'X-Admin-Key':key},body:data});
 let d=await r.json();alert(r.ok?'পণ্যের তথ্য আপডেট হয়েছে।':(d.error||'আপডেট করা যায়নি।'));if(r.ok)location.reload();return false}
 async function deleteProduct(id){if(!confirm('এই পণ্যটি তালিকা থেকে সরাবেন? পুরোনো অর্ডার থাকবে।'))return;
 let key=document.querySelector('.edit-form input[name=admin_key]').value;
 let r=await fetch('/api/v1/admin/products/'+id,{method:'DELETE',headers:{'X-Admin-Key':key}});
 if(r.ok){alert('পণ্য সরানো হয়েছে।');location.reload()}else alert('পণ্য সরানো যায়নি।')}
+async function deleteOrder(id,button){if(!confirm('অর্ডার #'+id+' স্থায়ীভাবে ডিলিট করবেন? এই কাজ ফিরিয়ে আনা যাবে না।'))return;
+let key=button.closest('form').querySelector('input[name=admin_key]').value;
+let r=await fetch('/api/v1/admin/orders/'+id,{method:'DELETE',headers:{'X-Admin-Key':key}});
+let d=await r.json();if(r.ok){alert('অর্ডার ডিলিট হয়েছে।');location.reload()}else alert(d.error||'অর্ডার ডিলিট করা যায়নি।')}
 </script>
 
 <div class="box">
@@ -412,7 +444,7 @@ if(r.ok){alert('পণ্য সরানো হয়েছে।');location.reloa
 <option value="{{st}}" {% if (o['status'] or 'Pending') == st %}selected{% endif %}>{{{'Pending':'Pending — অপেক্ষমাণ','Confirmed':'Confirmed — নিশ্চিত','Delivered':'Delivered — পৌঁছে দেওয়া হয়েছে','Cancelled':'Cancelled — বাতিল'}[st]}}</option>
 {% endfor %}
 </select></div>
-<button name="action" value="order_status">স্ট্যাটাস সংরক্ষণ</button>
+<button name="action" value="order_status">স্ট্যাটাস সংরক্ষণ</button><button type="button" onclick="deleteOrder({{o['id']}},this)" style="background:#b42318">অর্ডার ডিলিট</button>
 </form>
 </div>
 {% else %}
@@ -499,7 +531,8 @@ def order_product(pid):
                 <p>পেমেন্ট পদ্ধতি: {{payment_method}}</p><p>ডেলিভারি চার্জ: ৳{{delivery_charge}}</p>
                 <h3>সর্বমোট: ৳{{total}}</h3><a href="/my-orders">আমার অর্ডার দেখুন</a> · <a href="/">দোকানে ফিরে যান</a>
                 </div></body></html>
-                """, payment_method=payment_method, weight=weight,
+                """, payment_method=payment_method,
+                     quantity_label=(f"{weight} কেজি" if unit_type == "kg" else f"{piece_qty} পিস"),
                      subtotal=subtotal, delivery_charge=delivery_charge, total=total)
 
     return render_template_string(r"""
