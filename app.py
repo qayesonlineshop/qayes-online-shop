@@ -405,6 +405,13 @@ button{background:linear-gradient(100deg,#0756a8,#087be1);color:white;border:0;p
 <button type="button" onclick="deleteProduct({{p['id']}})" style="background:#b42318">পণ্য সরান</button>
 </form></div>{% else %}<p>এখনো কোনো পণ্য নেই।</p>{% endfor %}</div>
 <script>
+// Keep the Admin Key entered in Shop Settings synced to product and order forms.
+const visibleAdminKey = document.querySelector('input[type="password"][name="admin_key"]');
+function syncAdminKey(){
+  const value = visibleAdminKey ? visibleAdminKey.value : '';
+  document.querySelectorAll('input[type="hidden"][name="admin_key"]').forEach(el => el.value = value);
+}
+if (visibleAdminKey) { visibleAdminKey.addEventListener('input', syncAdminKey); syncAdminKey(); }
 async function editProduct(e,id){e.preventDefault();let f=e.target;let key=f.elements.admin_key.value;
 let data=new FormData(f);let unit=data.get('unit_type');let stock=Number(data.get('stock')||0);
 if(unit==='kg'){data.set('stock_kg',String(stock));data.delete('stock');}else{data.set('stock',String(Math.floor(stock)));data.set('stock_kg','0');}
