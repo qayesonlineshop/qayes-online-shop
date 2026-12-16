@@ -379,6 +379,11 @@ def my_orders():
                     WHERE orders.id=%s AND regexp_replace(COALESCE(orders.phone,''), '\\D', '', 'g')
                           = regexp_replace(%s, '\\D', '', 'g')
                 """, (order_id, phone)).fetchone()
+                if order:
+                    order["items"] = c.execute("""
+                        SELECT product_name,quantity,quantity_unit,unit_price,line_total
+                        FROM order_items WHERE order_id=%s ORDER BY id
+                    """, (order_id,)).fetchall()
             if not order:
                 error = "অর্ডার নম্বর বা মোবাইল নম্বর সঠিক নয়।"
         except (ValueError, TypeError):
@@ -399,8 +404,14 @@ def my_orders():
     </form>
     {% if order %}
     <hr><h3>অর্ডার #{{order.id}}</h3>
+    {% if order.items %}
+    <p><b>পণ্যসমূহ:</b></p>
+    {% for item in order.items %}<p>{{item.product_name}} — {{item.quantity}} {{'কেজি' if item.quantity_unit=='kg' else 'পিস'}} × ৳{{item.unit_price}} = ৳{{item.line_total}}</p>{% endfor %}
+    {% else %}
     <p>পণ্য: {{order.product_name or 'পণ্য'}}</p>
     <p>পরিমাণ: {{order.weight_kg ~ ' কেজি' if order.quantity_unit=='kg' and order.weight_kg is not none else (order.quantity or 0) ~ ' পিস'}}</p>
+    {% endif %}
+    <p>ডেলিভারি চার্জ: ৳{{order.delivery_charge or 0}}</p>
     <p>সর্বমোট: ৳{{order.total}}</p><p>পেমেন্ট: {{order.payment_method}}</p>
     <p>অর্ডারের অবস্থা: <b>{{order.status or 'Pending'}}</b></p>
     {% endif %}
@@ -465,7 +476,12 @@ def admin():
     with db() as c:
         rows = c.execute("SELECT * FROM products WHERE active=1 ORDER BY id DESC").fetchall()
         orders = c.execute("""
-            SELECT orders.*, products.name AS product_name
+            SELECT orders.*, products.name AS product_name,
+                   (SELECT string_agg(
+                       oi.product_name || ' — ' || oi.quantity::text ||
+                       CASE WHEN oi.quantity_unit='kg' THEN ' কেজি' ELSE ' পিস' END ||
+                       ' (৳' || oi.line_total::text || ')', E'\\n')
+                    FROM order_items oi WHERE oi.order_id=orders.id) AS items_summary
             FROM orders
             LEFT JOIN products ON products.id = orders.product_id
             ORDER BY orders.id DESC
@@ -597,7 +613,7 @@ let d=await r.json();if(r.ok){alert('অর্ডার ডিলিট হয়�
 {% for o in orders %}
 <div class="order">
 <strong>অর্ডার #{{o['id']}}</strong>
-<p>পণ্য: {{o['product_name'] or 'পণ্যটি আর তালিকায় নেই'}}</p>
+<p>পণ্য: {{o['items_summary'] or o['product_name'] or 'পণ্যটি আর তালিকায় নেই'}}</p>
 <p>ক্রেতার নাম: {{o['customer_name'] or '—'}}</p>
 <p>মোবাইল: {{o['phone'] or '—'}}</p>
 <p>ঠিকানা: {{o['address'] or '—'}}</p>
