@@ -1,5 +1,5 @@
 import os
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, InvalidOperation, ROUND_CEILING
 from pathlib import Path
 
 import psycopg
@@ -346,7 +346,7 @@ def cart_checkout():
         except (ValueError, TypeError, KeyError, InvalidOperation):
             return jsonify(error="কার্টের পণ্যের পরিমাণ সঠিক নয়।"), 400
         base = {"fulgazi": Decimal("60"), "feni": Decimal("80"), "outside": Decimal("120")}[region]
-        extra = (max(Decimal("0"), total_kg - Decimal("2"))).to_integral_value(rounding="ROUND_CEILING") * 10
+        extra = (max(Decimal("0"), total_kg - Decimal("2"))).to_integral_value(rounding=ROUND_CEILING) * 10
         delivery = base + extra
         grand = subtotal + delivery
         first, first_qty, first_unit, _, _ = prepared[0]
