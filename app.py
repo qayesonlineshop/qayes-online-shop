@@ -1,4 +1,5 @@
 import os
+import html
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
@@ -105,7 +106,12 @@ def authorized():
 
 @app.get("/")
 def home():
-    return """<!doctype html><html lang="bn"><head><meta charset="utf-8">
+    shop_settings = settings()
+    logo_url = html.escape(str(shop_settings.get("logo_url", "")), quote=True)
+    banner_url = html.escape(str(shop_settings.get("banner_url", "")), quote=True)
+    logo_html = (f'<img class="brand-image" src="{logo_url}" alt="Qayes Online Shop">' if logo_url else '<span class="logo">Q</span><div class="brandname">Qayes<small>— Online Shop —</small></div>')
+    banner_style = (f'style="background-image:linear-gradient(90deg,#001c4ad9,#0755a566),url(&quot;{banner_url}&quot;);background-size:cover;background-position:center"' if banner_url else "")
+    page = """<!doctype html><html lang="bn"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Qayes Online Shop</title>
 <style>
@@ -114,11 +120,11 @@ def home():
 .top{background:linear-gradient(115deg,#031b43,#0757a9 65%,#071b3c);color:#fff;padding:13px max(14px,calc((100% - 1180px)/2));position:relative;overflow:hidden}
 .top:after{content:"";position:absolute;right:-70px;top:-100px;width:280px;height:250px;background:#ff8500;transform:rotate(-28deg);opacity:.9}
 .toprow{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:1}
-.menu{font-size:27px;line-height:1}.brand{display:flex;align-items:center;gap:7px;min-width:0}.logo{font-weight:1000;font-size:36px;font-style:italic;color:#11baff;text-shadow:3px 4px 0 #001b4b,0 0 12px #4acaff;letter-spacing:-4px}.brandname{font-size:clamp(20px,4vw,36px);font-weight:1000;font-style:italic;letter-spacing:-1px;color:#15baff;text-shadow:2px 3px 0 #00163d}.brandname small{display:block;text-align:center;color:white;font-size:13px;letter-spacing:1px;text-shadow:none;font-style:normal}
+.menu{font-size:27px;line-height:1}.brand{display:flex;align-items:center;gap:7px;min-width:0}.brand-image{display:block;width:clamp(170px,48vw,330px);height:76px;object-fit:contain;max-width:100%;position:relative;z-index:2}.logo{font-weight:1000;font-size:36px;font-style:italic;color:#11baff;text-shadow:3px 4px 0 #001b4b,0 0 12px #4acaff;letter-spacing:-4px}.brandname{font-size:clamp(20px,4vw,36px);font-weight:1000;font-style:italic;letter-spacing:-1px;color:#15baff;text-shadow:2px 3px 0 #00163d}.brandname small{display:block;text-align:center;color:white;font-size:13px;letter-spacing:1px;text-shadow:none;font-style:normal}
 .actions{display:flex;gap:16px;font-size:25px;align-items:center;white-space:nowrap}
 .search{position:relative;z-index:1;margin:14px auto 0;max-width:1180px}.search input{width:100%;border:0;border-radius:28px;padding:14px 22px 14px 48px;font-size:16px;outline:none;box-shadow:0 5px 18px #001c4b33}.search:before{content:"⌕";position:absolute;left:18px;top:5px;color:#7c8799;font-size:30px}
 .wrap{max-width:1180px;margin:auto;padding:12px 14px 95px}
-.cats{display:flex;justify-content:space-between;gap:8px;overflow-x:auto;padding:9px 2px 17px;scrollbar-width:none}.cat{flex:1;min-width:76px;text-align:center;color:#071f49;font-weight:bold;font-size:13px}.cat .ico{width:68px;height:68px;border-radius:50%;background:linear-gradient(145deg,#fff,#e8f2ff);box-shadow:0 4px 12px #12345b16;margin:0 auto 7px;display:grid;place-items:center;font-size:35px}
+.cats{display:flex;justify-content:space-between;gap:8px;overflow-x:auto;padding:9px 2px 17px;scrollbar-width:none}.cat{flex:0 0 86px;min-width:86px;text-align:center;color:#071f49;font-weight:bold;font-size:12px;border:0;background:transparent;padding:0;cursor:pointer}.cat.active .ico{background:linear-gradient(145deg,#dcecff,#b8dcff);outline:2px solid #0877d8}.cat.active{color:#0877d8}.cat .ico{width:68px;height:68px;border-radius:50%;background:linear-gradient(145deg,#fff,#e8f2ff);box-shadow:0 4px 12px #12345b16;margin:0 auto 7px;display:grid;place-items:center;font-size:35px}
 .banner{min-height:210px;border-radius:20px;padding:22px 25px;display:flex;align-items:center;justify-content:space-between;gap:10px;color:white;overflow:hidden;position:relative;background:radial-gradient(circle at 76% 50%,#1767aa 0 17%,transparent 45%),linear-gradient(110deg,#001c4a,#0755a5 60%,#00183d);box-shadow:0 8px 20px #082e5c24}
 .banner:before,.banner:after{content:"";position:absolute;width:90px;height:90px;background:#ff8a00;transform:rotate(45deg);opacity:.95}.banner:before{left:-58px;top:-55px}.banner:after{right:-65px;bottom:-60px}
 .btxt{position:relative;z-index:1;max-width:55%}.btxt .eyebrow{color:#ffd43b;font-weight:bold}.btxt h2{font-size:clamp(25px,5vw,48px);line-height:1.05;margin:8px 0;text-shadow:2px 3px 0 #061b40}.btxt p{margin:0 0 14px;font-weight:bold}.cta{display:inline-block;background:#ffca05;color:#061b40;text-decoration:none;font-weight:900;padding:10px 20px;border-radius:30px}.spices{font-size:clamp(55px,11vw,105px);position:relative;z-index:1;filter:drop-shadow(0 9px 6px #0006)}
@@ -133,23 +139,37 @@ def home():
 footer{text-align:center;color:#8793a6;font-size:11px;padding:25px}
 @media(min-width:700px){.products{grid-template-columns:repeat(4,minmax(0,1fr))}.banner{min-height:270px}.cats{padding:16px 0 22px}.cat .ico{width:78px;height:78px}}
 </style></head><body>
-<header class="top"><div class="toprow"><span class="menu">☰</span><div class="brand"><span class="logo">Q</span><div class="brandname">Qayes<small>— Online Shop —</small></div></div><div class="actions"><span>⌕</span><a href="/cart" style="color:white;text-decoration:none">🛒</a><span>♙</span></div></div>
+<header class="top"><div class="toprow"><span class="menu">☰</span><div class="brand">__BRAND_LOGO__</div><div class="actions"><span>⌕</span><a href="/cart" style="color:white;text-decoration:none">🛒</a><span>♙</span></div></div>
 <div class="search"><input id="search" placeholder="পণ্য খুঁজুন..." oninput="showProducts()"></div></header>
 <main class="wrap">
-<div class="cats"><div class="cat"><div class="ico">📱</div>মোবাইল</div><div class="cat"><div class="ico">🎧</div>ইলেকট্রনিক্স</div><div class="cat"><div class="ico">👕</div>পোশাক</div><div class="cat"><div class="ico">👜</div>ব্যাগ</div><div class="cat"><div class="ico">🛋️</div>হোম & লিভিং</div><div class="cat"><div class="ico">🧴</div>বিউটি</div><div class="cat"><div class="ico">👟</div>জুতা</div><div class="cat"><div class="ico">▦</div>আরও দেখুন</div></div>
-<section class="banner"><div class="btxt"><div class="eyebrow">QAYES ONLINE SHOP</div><h2>১০০% খাঁটি,<br>মায়ের হাতের রান্নার মসলা</h2><p>বিশ্বস্ত পণ্য, সঠিক ওজন, ন্যায্য দাম</p><a class="cta" href="#products">এখনই অর্ডার করুন →</a></div><div class="spices">🥣🌶️</div></section>
-<div class="heading" id="products"><h2>🔥 জনপ্রিয় পণ্য</h2><a href="#products">সব দেখুন →</a></div>
+<div class="cats" id="categoryFilters">
+<button class="cat active" data-category="সব" onclick="selectCategory(this)"><span class="ico">▦</span>সব</button>
+<button class="cat" data-category="মসলা" onclick="selectCategory(this)"><span class="ico">🌶️</span>মসলা</button>
+<button class="cat" data-category="মিক্সড ড্রাই ফুড" onclick="selectCategory(this)"><span class="ico">🥜</span>মিক্সড ড্রাই ফুড</button>
+<button class="cat" data-category="জেমস আইটেম" onclick="selectCategory(this)"><span class="ico">💎</span>জেমস আইটেম</button>
+<button class="cat" data-category="লেডিস আইটেম" onclick="selectCategory(this)"><span class="ico">👛</span>লেডিস আইটেম</button>
+<button class="cat" data-category="বিউটি আইটেম" onclick="selectCategory(this)"><span class="ico">💄</span>বিউটি আইটেম</button>
+<button class="cat" data-category="বেবি আইটেম" onclick="selectCategory(this)"><span class="ico">🍼</span>বেবি আইটেম</button>
+<button class="cat" data-category="খেলনা" onclick="selectCategory(this)"><span class="ico">🧸</span>খেলনা</button>
+<button class="cat" data-category="ইলেকট্রনিক সামগ্রী" onclick="selectCategory(this)"><span class="ico">🎧</span>ইলেকট্রনিক সামগ্রী</button>
+<button class="cat" data-category="মোবাইল সামগ্রী" onclick="selectCategory(this)"><span class="ico">📱</span>মোবাইল সামগ্রী</button>
+</div>
+<section class="banner" __BANNER_STYLE__><div class="btxt"><div class="eyebrow">QAYES ONLINE SHOP</div><h2>১০০% খাঁটি,<br>মায়ের হাতের রান্নার মসলা</h2><p>বিশ্বস্ত পণ্য, সঠিক ওজন, ন্যায্য দাম</p><a class="cta" href="#products">এখনই অর্ডার করুন →</a></div><div class="spices">🥣🌶️</div></section>
+<div class="heading" id="products"><h2 id="productHeading">🔥 সব পণ্য</h2><a href="#products" onclick="selectCategory(document.querySelector('#categoryFilters [data-category=\"সব\"]'))">সব দেখুন →</a></div>
 <div class="products" id="productsGrid"><div class="empty">পণ্য লোড হচ্ছে...</div></div></main>
 <footer>© Qayes Online Shop · আপনার আস্থাই আমাদের অঙ্গীকার</footer>
 <nav class="bottom"><a href="/"><b>⌂</b>হোম</a><a href="#products"><b>▦</b>ক্যাটাগরি</a><a href="#products"><b>◇</b>অফার</a><a href="/my-orders"><b>▤</b>আমার অর্ডার</a><a href="/my-orders"><b>♙</b>প্রোফাইল</a></nav>
 <script>
-let items=[];
+let items=[];let activeCategory="সব";
 async function loadProducts(){try{let r=await fetch('/api/v1/products');let d=await r.json();items=d.items||[];showProducts()}catch(e){document.getElementById('productsGrid').innerHTML='<div class="empty">পণ্য লোড করা যায়নি। পরে আবার চেষ্টা করুন।</div>'}}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function showProducts(){let q=document.getElementById('search').value.toLowerCase();let a=items.filter(p=>(p.name||'').toLowerCase().includes(q)||(p.category||'').toLowerCase().includes(q));let grid=document.getElementById('productsGrid');
+function selectCategory(button){activeCategory=button.dataset.category;document.querySelectorAll('#categoryFilters .cat').forEach(b=>b.classList.toggle('active',b===button));showProducts()}
+function normCategory(v){return String(v||'').trim().toLocaleLowerCase('bn-BD').replace(/[\s_-]+/g,' ')}
+function showProducts(){let q=document.getElementById('search').value.toLowerCase();document.getElementById('productHeading').textContent=activeCategory==='সব'?'🔥 সব পণ্য':'🛍️ '+activeCategory;let wanted=normCategory(activeCategory);let a=items.filter(p=>{let matchesSearch=(p.name||'').toLowerCase().includes(q)||(p.category||'').toLowerCase().includes(q);let matchesCategory=activeCategory==='সব'||normCategory(p.category)===wanted;return matchesSearch&&matchesCategory});let grid=document.getElementById('productsGrid');
 grid.innerHTML=a.length?a.map((p,i)=>`<article class="card"><span class="flag">${i===0?'বেস্ট সেলার':'জনপ্রিয়'}</span><span class="heart">♡</span><div class="pic">${p.image_url?`<img src="${esc(p.image_url)}" onerror="this.remove();this.parentElement.insertAdjacentHTML('beforeend','<span class=fallback>✿</span>')">`:'<span class="fallback">✿</span>'}</div><h3>${esc(p.name)}</h3>${p.description?'<p class="description">'+esc(p.description)+'</p>':''}<div class="meta"><span><span class="price">৳${Number(p.price_bdt||0).toFixed(0)}</span><span class="unit"> / ${p.unit_type==="piece"?"পিস":"কেজি"}</span></span><span class="stock">✓ ${p.unit_type==="piece"?Number(p.stock||0)+" পিস স্টক":Number(p.stock_kg??p.stock??0).toFixed(2)+" কেজি স্টক"}</span></div><a class="buy" href="/cart/add/${p.id}">🛒 অর্ডার করুন</a></article>`).join(''):'<div class="empty">কোনো পণ্য পাওয়া যায়নি।</div>'}
 loadProducts();
 </script></body></html>"""
+    return page.replace("__BRAND_LOGO__", logo_html).replace("__BANNER_STYLE__", banner_style)
 
 
 @app.get("/uploads/<path:filename>")
@@ -325,18 +345,30 @@ def admin():
         if key != ADMIN_KEY or ADMIN_KEY == "change-me":
             msg = "Admin Key ভুল অথবা Render-এ ADMIN_KEY সেট করা নেই।"
         elif action == "settings":
-            vals = {
-                "shop_name": request.form.get("shop_name", "Qayes Online Shop"),
-                "delivery_charge_bdt": request.form.get("delivery_charge_bdt", "60"),
-                "card_enabled": "1" if request.form.get("card_enabled") else "0",
-                "bkash_enabled": "1" if request.form.get("bkash_enabled") else "0",
-                "nagad_enabled": "1" if request.form.get("nagad_enabled") else "0",
-                "cod_enabled": "1" if request.form.get("cod_enabled") else "0"}
-            with db() as c:
-                for k, v in vals.items():
-                    c.execute("""INSERT INTO settings(key,value) VALUES(%s,%s)
-                        ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value""", (k, v))
-            msg = "Shop Settings সংরক্ষণ হয়েছে।"
+            try:
+                current = settings()
+                logo_url = request.form.get("logo_url", "").strip() or current.get("logo_url", "")
+                banner_url = request.form.get("banner_url", "").strip() or current.get("banner_url", "")
+                if request.files.get("logo_image") and request.files["logo_image"].filename:
+                    logo_url = save_image(request.files["logo_image"])
+                if request.files.get("banner_image") and request.files["banner_image"].filename:
+                    banner_url = save_image(request.files["banner_image"])
+                vals = {
+                    "shop_name": request.form.get("shop_name", "Qayes Online Shop"),
+                    "delivery_charge_bdt": request.form.get("delivery_charge_bdt", "60"),
+                    "logo_url": logo_url, "banner_url": banner_url,
+                    "card_enabled": "1" if request.form.get("card_enabled") else "0",
+                    "bkash_enabled": "1" if request.form.get("bkash_enabled") else "0",
+                    "nagad_enabled": "1" if request.form.get("nagad_enabled") else "0",
+                    "cod_enabled": "1" if request.form.get("cod_enabled") else "0"}
+                with db() as c:
+                    for k, v in vals.items():
+                        c.execute("""INSERT INTO settings(key,value) VALUES(%s,%s)
+                            ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value""", (k, v))
+                msg = "Shop Settings সংরক্ষণ হয়েছে।"
+            except Exception as e:
+                app.logger.exception("Shop settings save failed")
+                msg = str(e)
         elif action == "add":
             try:
                 image_url = request.form.get("image_url", "").strip()
@@ -408,6 +440,7 @@ button{background:linear-gradient(100deg,#0756a8,#087be1);color:white;border:0;p
 <label>Admin Key</label><input type="password" name="admin_key" value="{{key}}" required>
 <h3>Shop Settings</h3><label>Shop Name</label><input name="shop_name" value="{{s.get('shop_name','Qayes Online Shop')}}">
 <label>Delivery Charge (BDT)</label><input name="delivery_charge_bdt" type="number" min="0" value="{{s.get('delivery_charge_bdt','60')}}">
+<label>ওয়েবসাইটের লোগো ছবি (আপনার দেওয়া Qayes লোগো)</label><input type="file" name="logo_image" accept="image/png,image/jpeg,image/webp"><small>নতুন লোগো দিলে আগেরটি পরিবর্তন হবে।</small><label>অথবা Logo Image URL</label><input name="logo_url" value="{{s.get('logo_url','')}}" placeholder="https://..."><label>জনপ্রিয় পণ্যের উপরের ব্যানার ছবি</label><input type="file" name="banner_image" accept="image/png,image/jpeg,image/webp"><small>এখান থেকে হোমপেজের ব্যানার পরিবর্তন করতে পারবেন।</small><label>অথবা Banner Image URL</label><input name="banner_url" value="{{s.get('banner_url','')}}" placeholder="https://...">
 <div class="grid">
 <label class="check"><input type="checkbox" name="card_enabled" {% if s.get('card_enabled','1')=='1' %}checked{% endif %}> Card</label>
 <label class="check"><input type="checkbox" name="bkash_enabled" {% if s.get('bkash_enabled','1')=='1' %}checked{% endif %}> bKash</label>
@@ -417,7 +450,7 @@ button{background:linear-gradient(100deg,#0756a8,#087be1);color:white;border:0;p
 
 <div class="box"><h3>নতুন পণ্য যোগ করুন</h3><form method="post" enctype="multipart/form-data">
 <input type="hidden" name="admin_key" value="{{key}}"><label>Product Name</label><input name="name" required>
-<label>Category</label><input name="category"><label>Description</label><textarea name="description"></textarea>
+<label>ক্যাটাগরি</label><select name="category"><option value="">ক্যাটাগরি নির্বাচন করুন</option><option>মসলা</option><option>মিক্সড ড্রাই ফুড</option><option>জেমস আইটেম</option><option>লেডিস আইটেম</option><option>বিউটি আইটেম</option><option>বেবি আইটেম</option><option>খেলনা</option><option>ইলেকট্রনিক সামগ্রী</option><option>মোবাইল সামগ্রী</option></select><label>Description</label><textarea name="description"></textarea>
 <label>বিক্রির ধরন</label><select name="unit_type" id="newUnit" onchange="unitLabels()"><option value="kg">কেজি</option><option value="piece">পিস</option></select>
 <div class="grid"><div><label id="newPriceLabel">প্রতি কেজির দাম (টাকা)</label><input name="price_bdt" type="number" min="0" step="0.01" required></div>
 <div><label id="newStockLabel">স্টক (কেজি)</label><input name="stock" type="number" min="0" step="0.05" value="0" required></div></div>
@@ -433,7 +466,7 @@ button{background:linear-gradient(100deg,#0756a8,#087be1);color:white;border:0;p
 <form class="edit-form" enctype="multipart/form-data" onsubmit="return editProduct(event,{{p['id']}})">
 <input type="hidden" name="admin_key" value="{{key}}">
 <label>পণ্যের নাম</label><input name="name" value="{{p['name']}}" required>
-<label>ক্যাটাগরি</label><input name="category" value="{{p['category'] or ''}}">
+<label>ক্যাটাগরি</label><select name="category"><option value="{{p['category'] or ''}}">বর্তমান: {{p['category'] or 'নির্বাচন করুন'}}</option><option>মসলা</option><option>মিক্সড ড্রাই ফুড</option><option>জেমস আইটেম</option><option>লেডিস আইটেম</option><option>বিউটি আইটেম</option><option>বেবি আইটেম</option><option>খেলনা</option><option>ইলেকট্রনিক সামগ্রী</option><option>মোবাইল সামগ্রী</option></select>
 <label>বিবরণ</label><textarea name="description">{{p['description'] or ''}}</textarea>
 <label>বিক্রির ধরন</label><select name="unit_type" onchange="this.form.querySelector('[name=stock]').step=this.value==='kg'?'0.05':'1';this.form.querySelector('[data-stock-label]').textContent=this.value==='kg'?'স্টক (কেজি)':'স্টক (পিস)';"><option value="kg" {% if p['unit_type']=='kg' %}selected{% endif %}>কেজি</option><option value="piece" {% if p['unit_type']=='piece' %}selected{% endif %}>পিস</option></select>
 <div class="grid"><div><label>এককপ্রতি দাম (৳)</label><input name="price_bdt" type="number" min="0" step="0.01" value="{{p['price_bdt']}}" required></div>
