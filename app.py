@@ -109,7 +109,7 @@ def home():
     shop_settings = settings()
     logo_url = html.escape(str(shop_settings.get("logo_url", "")), quote=True)
     banner_url = html.escape(str(shop_settings.get("banner_url", "")), quote=True)
-    logo_html = (f'<img class="brand-image" src="{logo_url}" alt="Qayes Online Shop">' if logo_url else '<span class="logo">Q</span><div class="brandname">Qayes<small>— Online Shop —</small></div>')
+    logo_html = (f'<img class="brand-image" src="{logo_url}" alt="Qayes logo"><div class="brandname">Qayes<small>— Online Shop —</small></div>' if logo_url else '<span class="logo">Q</span><div class="brandname">Qayes<small>— Online Shop —</small></div>')
     banner_style = (f'style="background-image:linear-gradient(90deg,#001c4ad9,#0755a566),url(&quot;{banner_url}&quot;);background-size:cover;background-position:center"' if banner_url else "")
     page = """<!doctype html><html lang="bn"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -119,9 +119,9 @@ def home():
 *{box-sizing:border-box}body{margin:0;background:var(--pale);font-family:Arial,'Noto Sans Bengali',sans-serif;color:#10234b}
 .top{background:linear-gradient(115deg,#031b43,#0757a9 65%,#071b3c);color:#fff;padding:13px max(14px,calc((100% - 1180px)/2));position:relative;overflow:hidden}
 .top:after{content:"";position:absolute;right:-70px;top:-100px;width:280px;height:250px;background:#ff8500;transform:rotate(-28deg);opacity:.9}
-.toprow{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:1}
-.menu{font-size:27px;line-height:1}.brand{display:flex;align-items:center;gap:7px;min-width:0}.brand-image{display:block;width:clamp(170px,48vw,330px);height:76px;object-fit:contain;max-width:100%;position:relative;z-index:2}.logo{font-weight:1000;font-size:36px;font-style:italic;color:#11baff;text-shadow:3px 4px 0 #001b4b,0 0 12px #4acaff;letter-spacing:-4px}.brandname{font-size:clamp(20px,4vw,36px);font-weight:1000;font-style:italic;letter-spacing:-1px;color:#15baff;text-shadow:2px 3px 0 #00163d}.brandname small{display:block;text-align:center;color:white;font-size:13px;letter-spacing:1px;text-shadow:none;font-style:normal}
-.actions{display:flex;gap:16px;font-size:25px;align-items:center;white-space:nowrap}
+.toprow{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:1;min-height:76px}
+.menu{font-size:27px;line-height:1}.brand{display:flex;align-items:center;gap:9px;min-width:0;flex:1;justify-content:center}.brand-image{display:block;width:58px;height:58px;object-fit:contain;max-width:58px;position:relative;z-index:2;border-radius:12px}.logo{font-weight:1000;font-size:46px;font-style:italic;color:#11baff;text-shadow:3px 4px 0 #001b4b,0 0 12px #4acaff;letter-spacing:-4px}.brandname{font-size:clamp(27px,5vw,43px);font-weight:1000;font-style:italic;letter-spacing:-1.5px;color:#ffbd18;text-shadow:2px 3px 0 #00163d}.brandname small{display:block;text-align:center;color:white;font-size:14px;letter-spacing:1px;text-shadow:none;font-style:normal}
+.actions{display:flex;gap:12px;font-size:23px;align-items:center;white-space:nowrap}.actions button{cursor:pointer}
 .search{position:relative;z-index:1;margin:14px auto 0;max-width:1180px}.search input{width:100%;border:0;border-radius:28px;padding:14px 22px 14px 48px;font-size:16px;outline:none;box-shadow:0 5px 18px #001c4b33}.search:before{content:"⌕";position:absolute;left:18px;top:5px;color:#7c8799;font-size:30px}
 .wrap{max-width:1180px;margin:auto;padding:12px 14px 95px}
 .cats{display:flex;justify-content:space-between;gap:8px;overflow-x:auto;padding:9px 2px 17px;scrollbar-width:none}.cat{flex:0 0 86px;min-width:86px;text-align:center;color:#071f49;font-weight:bold;font-size:12px;border:0;background:transparent;padding:0;cursor:pointer}.cat.active .ico{background:linear-gradient(145deg,#dcecff,#b8dcff);outline:2px solid #0877d8}.cat.active{color:#0877d8}.cat .ico{width:68px;height:68px;border-radius:50%;background:linear-gradient(145deg,#fff,#e8f2ff);box-shadow:0 4px 12px #12345b16;margin:0 auto 7px;display:grid;place-items:center;font-size:35px}
@@ -137,16 +137,17 @@ def home():
 .empty{grid-column:1/-1;text-align:center;background:white;border-radius:15px;padding:35px;color:#68758a}
 .bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -4px 18px #17345b17;display:flex;justify-content:space-around;padding:9px 3px calc(8px + env(safe-area-inset-bottom));z-index:5}.bottom a{text-decoration:none;color:#09275b;text-align:center;font-weight:bold;font-size:12px;flex:1}.bottom b{display:block;font-size:25px;color:#075ec3;margin-bottom:2px}
 footer{text-align:center;color:#8793a6;font-size:11px;padding:25px}
-@media(min-width:700px){.products{grid-template-columns:repeat(4,minmax(0,1fr))}.banner{min-height:270px}.cats{padding:16px 0 22px}.cat .ico{width:78px;height:78px}}
+@media(min-width:700px){.products{grid-template-columns:repeat(2,minmax(0,1fr))}.banner{min-height:270px}.cats{padding:16px 0 22px}.cat .ico{width:78px;height:78px}.wrap{max-width:1240px}.card{padding:12px}.pic{height:240px}.card h3{font-size:18px}.price{font-size:25px}}
+@media(max-width:420px){.top{padding:9px 10px}.toprow{min-height:62px}.brand-image{width:43px;height:43px}.brandname{font-size:25px}.brandname small{font-size:10px}.actions{gap:7px;font-size:19px}.menu{font-size:23px}.cat{flex-basis:72px;min-width:72px;font-size:10px}.cat .ico{width:57px;height:57px;font-size:29px}.banner{min-height:180px;padding:17px}.btxt h2{font-size:27px}.spices{font-size:55px}}
 </style></head><body>
-<header class="top"><div class="toprow"><span class="menu">☰</span><div class="brand">__BRAND_LOGO__</div><div class="actions"><span>⌕</span><a href="/cart" style="color:white;text-decoration:none">🛒</a><span>♙</span></div></div>
-<div class="search"><input id="search" placeholder="পণ্য খুঁজুন..." oninput="showProducts()"></div></header>
+<header class="top"><div class="toprow"><span class="menu">☰</span><div class="brand">__BRAND_LOGO__</div><div class="actions"><button id="langToggle" type="button" style="border:1px solid #ffffff99;background:#ffffff18;color:#fff;border-radius:18px;padding:6px 10px;font-weight:800">EN</button><span>⌕</span><a href="/cart" style="color:white;text-decoration:none">🛒</a><span>♙</span></div></div>
+<div class="search"><input id="search" placeholder="পণ্য খুঁজুন..." data-ph-bn="পণ্য খুঁজুন..." data-ph-en="Search products..." oninput="showProducts()"></div></header>
 <main class="wrap">
 <div class="cats" id="categoryFilters">
 <button class="cat active" data-category="সব" onclick="selectCategory(this)"><span class="ico">▦</span>সব</button>
 <button class="cat" data-category="মসলা" onclick="selectCategory(this)"><span class="ico">🌶️</span>মসলা</button>
 <button class="cat" data-category="মিক্সড ড্রাই ফুড" onclick="selectCategory(this)"><span class="ico">🥜</span>মিক্সড ড্রাই ফুড</button>
-<button class="cat" data-category="জেমস আইটেম" onclick="selectCategory(this)"><span class="ico">💎</span>জেমস আইটেম</button>
+<button class="cat" data-category="জেন্টস আইটেম" onclick="selectCategory(this)"><span class="ico">💎</span>জেমস আইটেম</button>
 <button class="cat" data-category="লেডিস আইটেম" onclick="selectCategory(this)"><span class="ico">👛</span>লেডিস আইটেম</button>
 <button class="cat" data-category="বিউটি আইটেম" onclick="selectCategory(this)"><span class="ico">💄</span>বিউটি আইটেম</button>
 <button class="cat" data-category="বেবি আইটেম" onclick="selectCategory(this)"><span class="ico">🍼</span>বেবি আইটেম</button>
@@ -154,20 +155,23 @@ footer{text-align:center;color:#8793a6;font-size:11px;padding:25px}
 <button class="cat" data-category="ইলেকট্রনিক সামগ্রী" onclick="selectCategory(this)"><span class="ico">🎧</span>ইলেকট্রনিক সামগ্রী</button>
 <button class="cat" data-category="মোবাইল সামগ্রী" onclick="selectCategory(this)"><span class="ico">📱</span>মোবাইল সামগ্রী</button>
 </div>
-<section class="banner" __BANNER_STYLE__><div class="btxt"><div class="eyebrow">QAYES ONLINE SHOP</div><h2>১০০% খাঁটি,<br>মায়ের হাতের রান্নার মসলা</h2><p>বিশ্বস্ত পণ্য, সঠিক ওজন, ন্যায্য দাম</p><a class="cta" href="#products">এখনই অর্ডার করুন →</a></div><div class="spices">🥣🌶️</div></section>
-<div class="heading" id="products"><h2 id="productHeading">🔥 সব পণ্য</h2><a href="#products" onclick="selectCategory(document.querySelector('#categoryFilters [data-category=\"সব\"]'))">সব দেখুন →</a></div>
+<section class="banner" __BANNER_STYLE__><div class="btxt"><div class="eyebrow">QAYES ONLINE SHOP</div><h2 data-bn="১০০% খাঁটি,<br>মায়ের হাতের রান্নার মসলা" data-en="100% Pure,<br>Homemade Cooking Spices">১০০% খাঁটি,<br>মায়ের হাতের রান্নার মসলা</h2><p data-bn="বিশ্বস্ত পণ্য, সঠিক ওজন, ন্যায্য দাম" data-en="Trusted products, accurate weight, fair prices">বিশ্বস্ত পণ্য, সঠিক ওজন, ন্যায্য দাম</p><a class="cta" href="#products" data-bn="এখনই অর্ডার করুন →" data-en="Order Now →">এখনই অর্ডার করুন →</a></div><div class="spices">🥣🌶️</div></section>
+<div class="heading" id="products"><h2 id="productHeading">🔥 সব পণ্য</h2><a href="#products" onclick="selectCategory(document.querySelector('#categoryFilters [data-category=\"সব\"]'))" data-bn="সব দেখুন →" data-en="View All →">সব দেখুন →</a></div>
 <div class="products" id="productsGrid"><div class="empty">পণ্য লোড হচ্ছে...</div></div></main>
-<footer>© Qayes Online Shop · আপনার আস্থাই আমাদের অঙ্গীকার</footer>
-<nav class="bottom"><a href="/"><b>⌂</b>হোম</a><a href="#products"><b>▦</b>ক্যাটাগরি</a><a href="#products"><b>◇</b>অফার</a><a href="/my-orders"><b>▤</b>আমার অর্ডার</a><a href="/my-orders"><b>♙</b>প্রোফাইল</a></nav>
+<footer data-bn="© Qayes Online Shop · আপনার আস্থাই আমাদের অঙ্গীকার" data-en="© Qayes Online Shop · Your trust is our promise">© Qayes Online Shop · আপনার আস্থাই আমাদের অঙ্গীকার</footer>
+<nav class="bottom"><a href="/"><b>⌂</b><span data-bn="হোম" data-en="Home">হোম</span></a><a href="#products"><b>▦</b><span data-bn="ক্যাটাগরি" data-en="Categories">ক্যাটাগরি</span></a><a href="#products"><b>◇</b><span data-bn="অফার" data-en="Offers">অফার</span></a><a href="/my-orders"><b>▤</b><span data-bn="আমার অর্ডার" data-en="My Orders">আমার অর্ডার</span></a><a href="/my-orders"><b>♙</b><span data-bn="প্রোফাইল" data-en="Profile">প্রোফাইল</span></a></nav>
 <script>
 let items=[];let activeCategory="সব";
-async function loadProducts(){try{let r=await fetch('/api/v1/products');let d=await r.json();items=d.items||[];showProducts()}catch(e){document.getElementById('productsGrid').innerHTML='<div class="empty">পণ্য লোড করা যায়নি। পরে আবার চেষ্টা করুন।</div>'}}
+async function loadProducts(){try{let r=await fetch('/api/v1/products');let d=await r.json();items=d.items||[];showProducts()}catch(e){document.getElementById('productsGrid').innerHTML='<div class="empty">'+(currentLang()==='bn'?'পণ্য লোড করা যায়নি। পরে আবার চেষ্টা করুন।':'Could not load products. Please try again later.')+'</div>'}}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function selectCategory(button){activeCategory=button.dataset.category;document.querySelectorAll('#categoryFilters .cat').forEach(b=>b.classList.toggle('active',b===button));showProducts()}
-function normCategory(v){return String(v||'').trim().toLocaleLowerCase('bn-BD').replace(/[\s_-]+/g,' ')}
-function showProducts(){let q=document.getElementById('search').value.toLowerCase();document.getElementById('productHeading').textContent=activeCategory==='সব'?'🔥 সব পণ্য':'🛍️ '+activeCategory;let wanted=normCategory(activeCategory);let a=items.filter(p=>{let matchesSearch=(p.name||'').toLowerCase().includes(q)||(p.category||'').toLowerCase().includes(q);let matchesCategory=activeCategory==='সব'||normCategory(p.category)===wanted;return matchesSearch&&matchesCategory});let grid=document.getElementById('productsGrid');
-grid.innerHTML=a.length?a.map((p,i)=>`<article class="card"><span class="flag">${i===0?'বেস্ট সেলার':'জনপ্রিয়'}</span><span class="heart">♡</span><div class="pic">${p.image_url?`<img src="${esc(p.image_url)}" onerror="this.remove();this.parentElement.insertAdjacentHTML('beforeend','<span class=fallback>✿</span>')">`:'<span class="fallback">✿</span>'}</div><h3>${esc(p.name)}</h3>${p.description?'<p class="description">'+esc(p.description)+'</p>':''}<div class="meta"><span><span class="price">৳${Number(p.price_bdt||0).toFixed(0)}</span><span class="unit"> / ${p.unit_type==="piece"?"পিস":"কেজি"}</span></span><span class="stock">✓ ${p.unit_type==="piece"?Number(p.stock||0)+" পিস স্টক":Number(p.stock_kg??p.stock??0).toFixed(2)+" কেজি স্টক"}</span></div><a class="buy" href="/cart/add/${p.id}">🛒 অর্ডার করুন</a></article>`).join(''):'<div class="empty">কোনো পণ্য পাওয়া যায়নি।</div>'}
-loadProducts();
+function normCategory(v){let x=String(v||'').trim().toLocaleLowerCase('bn-BD').replace(/[\\s_-]+/g,' ');if(['জেমস আইটেম','জেন্টস','জেন্টস আইটেম',"men's items",'mens items'].includes(x))return 'জেন্টস আইটেম';if(['মিক্সড ড্রাই ফুড','মিক্সড ড্রাই ফ্রুটস','ড্রাই ফ্রুটস','mixed dry food','mixed dry fruits','dry fruits'].includes(x))return 'মিক্সড ড্রাই ফুড';return x}
+function showProducts(){let q=document.getElementById('search').value.toLowerCase();document.getElementById('productHeading').textContent=currentLang()==='bn'?(activeCategory==='সব'?'🔥 সব পণ্য':'🛍️ '+(activeCategory==='জেমস আইটেম'?'জেন্টস আইটেম':(activeCategory==='মিক্সড ড্রাই ফুড'?'ড্রাই ফ্রুটস':activeCategory))):(activeCategory==='সব'?'🔥 All Products':'🛍️ '+({'মসলা':'Spices','মিক্সড ড্রাই ফুড':'Dry Fruits','জেমস আইটেম':"Men's Items",'জেন্টস আইটেম':"Men's Items",'লেডিস আইটেম':"Women's Items",'বিউটি আইটেম':'Beauty Items','বেবি আইটেম':'Baby Items','খেলনা':'Toys','ইলেকট্রনিক সামগ্রী':'Electronics','মোবাইল সামগ্রী':'Mobile Accessories'}[activeCategory]||activeCategory));let wanted=normCategory(activeCategory);let a=items.filter(p=>{let matchesSearch=(p.name||'').toLowerCase().includes(q)||(p.category||'').toLowerCase().includes(q);let matchesCategory=activeCategory==='সব'||normCategory(p.category)===wanted;return matchesSearch&&matchesCategory});let grid=document.getElementById('productsGrid');
+grid.innerHTML=a.length?a.map((p,i)=>`<article class="card"><span class="flag">${currentLang()==='bn'?(i===0?'বেস্ট সেলার':'জনপ্রিয়'):(i===0?'Best Seller':'Popular')}</span><span class="heart">♡</span><div class="pic">${p.image_url?`<img src="${esc(p.image_url)}" onerror="this.remove();this.parentElement.insertAdjacentHTML('beforeend','<span class=fallback>✿</span>')">`:'<span class="fallback">✿</span>'}</div><h3>${esc(p.name)}</h3>${p.description?'<p class="description">'+esc(p.description)+'</p>':''}<div class="meta"><span><span class="price">৳${Number(p.price_bdt||0).toFixed(0)}</span><span class="unit"> / ${p.unit_type==="piece"?(currentLang()==="bn"?"পিস":"pcs"):(currentLang()==="bn"?"কেজি":"kg")}</span></span><span class="stock">✓ ${p.unit_type==="piece"?Number(p.stock||0)+(currentLang()==="bn"?" পিস স্টক":" pcs in stock"):Number(p.stock_kg??p.stock??0).toFixed(2)+(currentLang()==="bn"?" কেজি স্টক":" kg in stock")}</span></div><a class="buy" href="/cart/add/${p.id}">🛒 ${currentLang()==="bn"?"অর্ডার করুন":"Order Now"}</a></article>`).join(''):'<div class="empty">কোনো পণ্য পাওয়া যায়নি।</div>'}
+function currentLang(){return localStorage.getItem('qayes_lang')||'bn'}
+function applyLang(lang){localStorage.setItem('qayes_lang',lang);document.documentElement.lang=lang;document.querySelectorAll('[data-bn][data-en]').forEach(el=>{el.innerHTML=el.dataset[lang]});let search=document.getElementById('search');if(search)search.placeholder=search.dataset['ph'+(lang==='bn'?'Bn':'En')];document.querySelectorAll('#categoryFilters .cat').forEach(b=>{let label=b.dataset.labelEn||b.textContent.trim();let raw=b.dataset.category||'সব';let bn=raw==='জেমস আইটেম'?'জেন্টস আইটেম':(raw==='মিক্সড ড্রাই ফুড'?'ড্রাই ফ্রুটস':raw);let en=b.dataset.labelEn||({'সব':'All','মসলা':'Spices','মিক্সড ড্রাই ফুড':'Dry Fruits','জেন্টস আইটেম':"Men's Items",'জেমস আইটেম':"Men's Items",'লেডিস আইটেম':"Women's Items",'বিউটি আইটেম':'Beauty Items','বেবি আইটেম':'Baby Items','খেলনা':'Toys','ইলেকট্রনিক সামগ্রী':'Electronics','মোবাইল সামগ্রী':'Mobile Accessories'}[bn]||bn);let icon=b.querySelector('.ico');b.innerHTML='';if(icon)b.appendChild(icon);b.append(document.createTextNode(lang==='bn'?bn:en));});let t=document.getElementById('langToggle');if(t)t.textContent=lang==='bn'?'EN':'বাংলা';showProducts()}
+document.getElementById('langToggle').addEventListener('click',()=>applyLang(currentLang()==='bn'?'en':'bn'));
+applyLang(currentLang());loadProducts();
 </script></body></html>"""
     return page.replace("__BRAND_LOGO__", logo_html).replace("__BANNER_STYLE__", banner_style)
 
@@ -412,33 +416,39 @@ def admin():
     html = r"""<!doctype html><html lang="bn"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Qayes Admin</title>
 <style>
-body{font-family:Arial,'Noto Sans Bengali',sans-serif;background:linear-gradient(135deg,#eef4ff,#f7f9fd);padding:18px;color:#10234b;max-width:1180px;margin:auto}
-.box{background:white;padding:20px;border:1px solid #e2eaf5;border-radius:16px;margin:15px 0;box-shadow:0 5px 18px #12345b0d}
-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
-body>h2{grid-column:1/-1}
-body>.msg{grid-column:1/-1}
+*{box-sizing:border-box}
+body{font-family:Arial,'Noto Sans Bengali',sans-serif;background:#f2f6ff;padding:22px 24px 30px 278px;color:#10234b;max-width:none;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;min-height:100vh}
+.sidebar{position:fixed;z-index:10;left:0;top:0;bottom:0;width:252px;padding:25px 16px;background:linear-gradient(180deg,#061b43,#052c65 58%,#041b43);color:#fff;box-shadow:8px 0 28px #0b2a5522}
+.sidebrand{font-size:19px;font-weight:900;text-align:center;padding:8px 4px 30px;line-height:1.25}.sidebrand small{display:block;font-size:11px;font-weight:500;opacity:.8;margin-top:4px}
+.sideitem{display:block;color:#eaf4ff;text-decoration:none;padding:14px 13px;border-radius:12px;margin:7px 0;font-weight:700}.sideitem.active,.sideitem:hover{background:linear-gradient(90deg,#087be9,#1262c8);box-shadow:0 5px 14px #001c4c55}
+body>h2{grid-column:1/-1;margin:0 0 18px!important;padding:23px 26px!important;border-radius:18px!important;background:linear-gradient(110deg,#06295e,#0876d5 72%,#0a4b94)!important;box-shadow:0 8px 22px #092c5d22;font-size:25px;display:flex;align-items:center;justify-content:space-between}
+body>h2:after{content:'● Admin';font-size:13px;background:#ffffff20;padding:10px 16px;border-radius:24px}
+body>.msg{grid-column:1/-1;background:#e6f8ec;border:1px solid #bce8c8;padding:13px 16px;border-radius:12px}
+.box{background:white;padding:21px;border:1px solid #e2eaf5;border-radius:18px;margin:0 0 18px;box-shadow:0 7px 24px #12345b0d;min-width:0}
+.box h3{margin:0 0 16px;color:#092a62;font-size:20px;display:flex;align-items:center;gap:9px}.box h3:before{content:'✦';display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#eaf3ff;color:#075ec3;font-size:16px}
 body>.box:nth-of-type(3),body>.box:nth-of-type(4){grid-column:1/-1}
-@media(max-width:760px){body{display:block;padding:10px}.box{padding:14px}.status-form{grid-template-columns:1fr}}
-input,textarea,select{box-sizing:border-box;width:100%;padding:12px;border:1px solid #d8e2f0;border-radius:9px;background:#fbfdff}
-label{display:block;margin:10px 0 5px}
-button{background:linear-gradient(100deg,#0756a8,#087be1);color:white;border:0;padding:11px 15px;border-radius:9px;margin-top:10px;font-weight:700;cursor:pointer}
+input,textarea,select{box-sizing:border-box;width:100%;padding:12px;border:1px solid #d8e2f0;border-radius:10px;background:#fbfdff;font:inherit;min-width:0}
+input:focus,textarea:focus,select:focus{outline:2px solid #b9d8ff;border-color:#087be1}
+label{display:block;margin:10px 0 5px;font-size:13px;font-weight:700;color:#1b3155}
+button{background:linear-gradient(100deg,#0756a8,#087be1 75%,#ff9800);color:white;border:0;padding:11px 15px;border-radius:10px;margin-top:10px;font-weight:800;cursor:pointer;box-shadow:0 4px 10px #0756a822}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .check{display:flex;align-items:center;gap:8px}.check input{width:auto}
-.msg{background:#e4f6e7;padding:10px;border-radius:6px}
-.item{border-top:1px solid #ddd;padding:12px 0}
-.item img{width:110px;height:110px;object-fit:contain}
-.order{border-top:1px solid #ddd;padding:14px 0;overflow-wrap:anywhere}
-.order p{margin:7px 0;line-height:1.45}
-.small{color:#666;font-size:13px}
-.status-form{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:end}
-.status-form button{margin:0}
-@media(max-width:420px){body{padding:8px}.box{padding:12px}.status-form{grid-template-columns:1fr}}
+.item{border-top:1px solid #e5edf7;padding:16px 0;display:grid;grid-template-columns:120px minmax(180px,1fr);gap:8px 16px;align-items:start}
+.item>img{width:105px;height:95px;object-fit:contain;background:#f3f7ff;border-radius:12px;padding:6px;grid-row:span 2}
+.item>.edit-form{grid-column:1/-1;background:#f7faff;border:1px solid #e4edf9;padding:14px;border-radius:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}
+.item>.edit-form label,.item>.edit-form input,.item>.edit-form select,.item>.edit-form textarea{min-width:0}
+.order{border-top:1px solid #e4edf7;padding:17px 0;overflow-wrap:anywhere}.order p{margin:7px 0;line-height:1.5}.small{color:#66758d;font-size:13px}
+.status-form{display:grid;grid-template-columns:minmax(150px,1fr) auto auto;gap:8px;align-items:end}.status-form button{margin:0}
+@media(max-width:900px){body{padding:16px 16px 25px 220px}.sidebar{width:200px}.item>.edit-form{grid-template-columns:1fr 1fr}}
+@media(max-width:680px){body{display:block;padding:12px}.sidebar{position:relative;width:auto;top:auto;bottom:auto;display:flex;align-items:center;gap:5px;padding:8px;border-radius:14px;margin-bottom:12px;overflow:auto}.sidebrand{display:none}.sideitem{white-space:nowrap;margin:0;padding:10px 12px;font-size:12px}.sideitem.active{background:linear-gradient(90deg,#087be9,#1262c8)}body>h2{font-size:19px;padding:18px!important;margin-bottom:12px!important}body>.box{margin-bottom:13px;padding:15px}.item{grid-template-columns:80px 1fr}.item>img{width:75px;height:75px}.item>.edit-form{grid-template-columns:1fr}.status-form{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){body{padding:8px}.box{padding:12px}.status-form{grid-template-columns:1fr}body>h2:after{font-size:11px;padding:7px 9px}}
 </style>
-<h2 style="background:linear-gradient(110deg,#06295e,#0876d5);color:#fff;padding:22px 24px;border-radius:16px">Qayes Online Shop — Admin Dashboard</h2>
+<aside class="sidebar"><div class="sidebrand">Qayes Online Shop<small>অনলাইন শপ</small></div><a class="sideitem active" href="/admin">⌂ &nbsp; Dashboard</a><a class="sideitem" href="#products-admin">▣ &nbsp; Products</a><a class="sideitem" href="#orders-admin">▤ &nbsp; Orders</a><a class="sideitem" href="#settings-admin">⚙ &nbsp; Settings</a></aside>
+<h2>Qayes - Admin Dashboard</h2>
 {% if msg %}<p class="msg">{{msg}}</p>{% endif %}
-<div class="box"><form method="post" enctype="multipart/form-data">
+<div class="box" id="settings-admin"><h3>Shop Settings</h3><form method="post" enctype="multipart/form-data">
 <label>Admin Key</label><input type="password" name="admin_key" value="{{key}}" required>
-<h3>Shop Settings</h3><label>Shop Name</label><input name="shop_name" value="{{s.get('shop_name','Qayes Online Shop')}}">
+<label>Shop Name</label><input name="shop_name" value="{{s.get('shop_name','Qayes Online Shop')}}">
 <label>Delivery Charge (BDT)</label><input name="delivery_charge_bdt" type="number" min="0" value="{{s.get('delivery_charge_bdt','60')}}">
 <label>ওয়েবসাইটের লোগো ছবি (আপনার দেওয়া Qayes লোগো)</label><input type="file" name="logo_image" accept="image/png,image/jpeg,image/webp"><small>নতুন লোগো দিলে আগেরটি পরিবর্তন হবে।</small><label>অথবা Logo Image URL</label><input name="logo_url" value="{{s.get('logo_url','')}}" placeholder="https://..."><label>জনপ্রিয় পণ্যের উপরের ব্যানার ছবি</label><input type="file" name="banner_image" accept="image/png,image/jpeg,image/webp"><small>এখান থেকে হোমপেজের ব্যানার পরিবর্তন করতে পারবেন।</small><label>অথবা Banner Image URL</label><input name="banner_url" value="{{s.get('banner_url','')}}" placeholder="https://...">
 <div class="grid">
@@ -448,9 +458,9 @@ button{background:linear-gradient(100deg,#0756a8,#087be1);color:white;border:0;p
 <label class="check"><input type="checkbox" name="cod_enabled" {% if s.get('cod_enabled','1')=='1' %}checked{% endif %}> Cash on Delivery</label></div>
 <button name="action" value="settings">Save Settings</button></form></div>
 
-<div class="box"><h3>নতুন পণ্য যোগ করুন</h3><form method="post" enctype="multipart/form-data">
+<div class="box"><h3>Add New Product</h3><form method="post" enctype="multipart/form-data">
 <input type="hidden" name="admin_key" value="{{key}}"><label>Product Name</label><input name="name" required>
-<label>ক্যাটাগরি</label><select name="category"><option value="">ক্যাটাগরি নির্বাচন করুন</option><option>মসলা</option><option>মিক্সড ড্রাই ফুড</option><option>জেমস আইটেম</option><option>লেডিস আইটেম</option><option>বিউটি আইটেম</option><option>বেবি আইটেম</option><option>খেলনা</option><option>ইলেকট্রনিক সামগ্রী</option><option>মোবাইল সামগ্রী</option></select><label>Description</label><textarea name="description"></textarea>
+<label>ক্যাটাগরি</label><select name="category"><option value="">ক্যাটাগরি নির্বাচন করুন</option><option>মসলা</option><option>ড্রাই ফ্রুটস</option><option>জেন্টস আইটেম</option><option>লেডিস আইটেম</option><option>বিউটি আইটেম</option><option>বেবি আইটেম</option><option>খেলনা</option><option>ইলেকট্রনিক সামগ্রী</option><option>মোবাইল সামগ্রী</option></select><label>Description</label><textarea name="description"></textarea>
 <label>বিক্রির ধরন</label><select name="unit_type" id="newUnit" onchange="unitLabels()"><option value="kg">কেজি</option><option value="piece">পিস</option></select>
 <div class="grid"><div><label id="newPriceLabel">প্রতি কেজির দাম (টাকা)</label><input name="price_bdt" type="number" min="0" step="0.01" required></div>
 <div><label id="newStockLabel">স্টক (কেজি)</label><input name="stock" type="number" min="0" step="0.05" value="0" required></div></div>
@@ -459,14 +469,14 @@ button{background:linear-gradient(100deg,#0756a8,#087be1);color:white;border:0;p
 <p>সর্বোচ্চ 5 MB · JPG, PNG, WEBP বা GIF</p><label>অথবা Image URL</label><input name="image_url">
 <button name="action" value="add">Add Product</button></form></div>
 
-<div class="box"><h3>পণ্য পরিচালনা ({{rows|length}})</h3>
+<div class="box" id="products-admin"><h3>Products ({{rows|length}})</h3>
 {% for p in rows %}<div class="item">
 {% if p['image_url'] %}<img src="{{p['image_url']}}"><br>{% endif %}
 <strong>{{p['name']}}</strong><br>৳{{p['price_bdt']}} / {{'কেজি' if p['unit_type']=='kg' else 'পিস'}} · স্টক: {{p['stock_kg'] or 0 if p['unit_type']=='kg' else p['stock' ]}} {{'কেজি' if p['unit_type']=='kg' else 'পিস'}}
 <form class="edit-form" enctype="multipart/form-data" onsubmit="return editProduct(event,{{p['id']}})">
 <input type="hidden" name="admin_key" value="{{key}}">
 <label>পণ্যের নাম</label><input name="name" value="{{p['name']}}" required>
-<label>ক্যাটাগরি</label><select name="category"><option value="{{p['category'] or ''}}">বর্তমান: {{p['category'] or 'নির্বাচন করুন'}}</option><option>মসলা</option><option>মিক্সড ড্রাই ফুড</option><option>জেমস আইটেম</option><option>লেডিস আইটেম</option><option>বিউটি আইটেম</option><option>বেবি আইটেম</option><option>খেলনা</option><option>ইলেকট্রনিক সামগ্রী</option><option>মোবাইল সামগ্রী</option></select>
+<label>ক্যাটাগরি</label><select name="category"><option value="{{p['category'] or ''}}">বর্তমান: {{p['category'] or 'নির্বাচন করুন'}}</option><option>মসলা</option><option>ড্রাই ফ্রুটস</option><option>জেন্টস আইটেম</option><option>লেডিস আইটেম</option><option>বিউটি আইটেম</option><option>বেবি আইটেম</option><option>খেলনা</option><option>ইলেকট্রনিক সামগ্রী</option><option>মোবাইল সামগ্রী</option></select>
 <label>বিবরণ</label><textarea name="description">{{p['description'] or ''}}</textarea>
 <label>বিক্রির ধরন</label><select name="unit_type" onchange="this.form.querySelector('[name=stock]').step=this.value==='kg'?'0.05':'1';this.form.querySelector('[data-stock-label]').textContent=this.value==='kg'?'স্টক (কেজি)':'স্টক (পিস)';"><option value="kg" {% if p['unit_type']=='kg' %}selected{% endif %}>কেজি</option><option value="piece" {% if p['unit_type']=='piece' %}selected{% endif %}>পিস</option></select>
 <div class="grid"><div><label>এককপ্রতি দাম (৳)</label><input name="price_bdt" type="number" min="0" step="0.01" value="{{p['price_bdt']}}" required></div>
@@ -531,8 +541,8 @@ let r=await fetch('/api/v1/admin/orders/'+id,{method:'DELETE',headers:{'X-Admin-
 let d=await r.json();if(r.ok){alert('অর্ডার ডিলিট হয়েছে।');location.reload()}else alert(d.error||'অর্ডার ডিলিট করা যায়নি।')}
 </script>
 
-<div class="box">
-<h3>অর্ডার তালিকা ({{orders|length}})</h3>
+<div class="box" id="orders-admin">
+<h3>Recent Orders ({{orders|length}})</h3>
 {% for o in orders %}
 <div class="order">
 <strong>অর্ডার #{{o['id']}}</strong>
@@ -682,7 +692,27 @@ def checkout():
                     else: c.execute("UPDATE products SET stock=stock-%s WHERE id=%s",(int(qty),p["id"]))
                 session.pop("cart",None)
                 return render_template_string("""<!doctype html><html lang='bn'><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><body style='font-family:Arial;background:#f3f6fc;padding:18px'><main style='max-width:520px;margin:25px auto;background:white;padding:22px;border-radius:16px'><h2>✓ অর্ডার গ্রহণ করা হয়েছে</h2><p>অর্ডার নম্বর: <b>#{{oid}}</b></p><p>পণ্য: {{count}}টি</p><p>পণ্যের মূল্য: ৳{{subtotal}}</p><p>ডেলিভারি চার্জ: ৳{{delivery}}</p><h3>সর্বমোট: ৳{{total}}</h3><p>নিশ্চিত করার পর এই অর্ডারের পণ্য পরিবর্তন করা যাবে না।</p><a href='/my-orders'>আমার অর্ডার</a> · <a href='/'>দোকানে ফিরুন</a></main></body></html>""",oid=oid,count=len(locked),subtotal=subtotal,delivery=delivery,total=total)
-    return render_template_string(r'''<!doctype html><html lang="bn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>অর্ডার নিশ্চিত করুন</title><style>body{font-family:Arial,'Noto Sans Bengali',sans-serif;background:#f3f6fc;padding:14px;color:#14284b}.box{max-width:600px;margin:15px auto;background:white;padding:20px;border-radius:16px}input,textarea,select{width:100%;padding:12px;margin:6px 0 12px;box-sizing:border-box;border:1px solid #ccd7e6;border-radius:8px}button{background:#0868bd;color:white;border:0;padding:14px;width:100%;border-radius:10px;font-weight:bold}.error{color:#b42318}</style><div class="box"><a href="/cart">← কার্টে ফিরুন</a><h2>অর্ডার নিশ্চিত করুন</h2>{% if error %}<p class="error">{{error}}</p>{% endif %}<p>পণ্য: {{entries|length}}টি · পণ্যের মূল্য: ৳{{subtotal}} · মোট ওজন: {{total_kg}} কেজি</p><form method="post"><label>আপনার নাম</label><input name="name" required><label>মোবাইল</label><input name="phone" required><label>সম্পূর্ণ ঠিকানা</label><textarea name="address" required rows="3"></textarea><label>ডেলিভারি এলাকা</label><select name="area" id="area" required><option value="">এলাকা নির্বাচন করুন</option><option value="fulgazi">ফুলগাজী — ৳৬০</option><option value="feni">ফেনী — ৳৮০</option><option value="outside">ফেনীর বাইরে — ৳১২০</option></select><p>২ কেজির বেশি হলে প্রতি অতিরিক্ত কেজি বা তার অংশে ১০ টাকা যোগ হবে।</p><label>পেমেন্ট পদ্ধতি</label><select name="payment_method" required>{% for v in options %}<option value="{{v}}">{{v}}</option>{% endfor %}</select><div id="delivery">ডেলিভারি চার্জ: এলাকা নির্বাচন করুন</div><h3>সর্বমোট: ৳<span id="grand">{{subtotal}}</span></h3><button>অর্ডার নিশ্চিত করুন</button></form></div><script>const sub={{subtotal|tojson}},kg={{total_kg|tojson}},area=document.getElementById('area');function calc(){let b={fulgazi:60,feni:80,outside:120}[area.value],extra=Math.ceil(Math.max(0,kg-2))*10;document.getElementById('delivery').textContent=b===undefined?'ডেলিভারি চার্জ: এলাকা নির্বাচন করুন':'ডেলিভারি চার্জ: ৳'+(b+extra);document.getElementById('grand').textContent=(sub+(b===undefined?0:b+extra)).toFixed(2)}area.addEventListener('change',calc);calc();</script></html>''',entries=entries,subtotal=subtotal,total_kg=total_kg,options=options,error=error)
+    return render_template_string(r'''<!doctype html><html lang="bn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>অর্ডার নিশ্চিত করুন</title><style>body{font-family:Arial,'Noto Sans Bengali',sans-serif;background:#f3f6fc;padding:14px;color:#14284b}.box{max-width:600px;margin:15px auto;background:white;padding:20px;border-radius:16px}input,textarea,select{width:100%;padding:12px;margin:6px 0 12px;box-sizing:border-box;border:1px solid #ccd7e6;border-radius:8px}button{background:#0868bd;color:white;border:0;padding:14px;width:100%;border-radius:10px;font-weight:bold}.error{color:#b42318}</style><div class="box"><button type="button" id="checkoutLang" style="width:auto;float:right;padding:7px 12px">EN</button><a href="/cart" data-bn="← কার্টে ফিরুন" data-en="← Back to cart">← কার্টে ফিরুন</a><h2 data-bn="অর্ডার নিশ্চিত করুন" data-en="Confirm your order">অর্ডার নিশ্চিত করুন</h2>{% if error %}<p class="error">{{error}}</p>{% endif %}<p>পণ্য: {{entries|length}}টি · পণ্যের মূল্য: ৳{{subtotal}} · মোট ওজন: {{total_kg}} কেজি</p><form method="post"><label data-bn="আপনার নাম" data-en="Your name">আপনার নাম</label><input name="name" required><label data-bn="মোবাইল নম্বর" data-en="Mobile number">মোবাইল নম্বর</label><input name="phone" required><label data-bn="জেলা" data-en="District">জেলা</label><select id="district" required><option value="">জেলা নির্বাচন করুন / Select district</option></select>
+<label data-bn="উপজেলা" data-en="Upazila">উপজেলা</label><select id="upazila" required disabled><option value="">আগে জেলা নির্বাচন করুন / Select district first</option></select>
+<label data-bn="ইউনিয়ন" data-en="Union">ইউনিয়ন</label><select id="union" required disabled><option value="">আগে উপজেলা নির্বাচন করুন / Select upazila first</option></select>
+<div id="villageWrap" hidden><label data-bn="গ্রাম" data-en="Village">গ্রাম</label><input id="village" type="text" placeholder="গ্রামের নাম লিখুন / Enter village name"></div>
+<label data-bn="বিস্তারিত ঠিকানা (ঐচ্ছিক)" data-en="Detailed address (optional)">বিস্তারিত ঠিকানা (ঐচ্ছিক)</label><textarea id="detailAddress" rows="2" placeholder="বাড়ি/রোড/ওয়ার্ড"></textarea><input type="hidden" name="address" id="fullAddress"><label data-bn="ডেলিভারি এলাকা" data-en="Delivery area">ডেলিভারি এলাকা</label><select name="area" id="area" required><option value="">এলাকা নির্বাচন করুন</option><option value="fulgazi">ফুলগাজী — ৳৬০</option><option value="feni">ফেনী — ৳৮০</option><option value="outside">ফেনীর বাইরে — ৳১২০</option></select><p>২ কেজির বেশি হলে প্রতি অতিরিক্ত কেজি বা তার অংশে ১০ টাকা যোগ হবে।</p><label data-bn="পেমেন্ট পদ্ধতি" data-en="Payment method">পেমেন্ট পদ্ধতি</label><select name="payment_method" required>{% for v in options %}<option value="{{v}}">{{v}}</option>{% endfor %}</select><div id="delivery">ডেলিভারি চার্জ: এলাকা নির্বাচন করুন</div><h3>সর্বমোট: ৳<span id="grand">{{subtotal}}</span></h3><button data-bn="অর্ডার নিশ্চিত করুন" data-en="Place order">অর্ডার নিশ্চিত করুন</button></form></div><script>
+const districtEl=document.getElementById('district'),upazilaEl=document.getElementById('upazila'),unionEl=document.getElementById('union'),villageWrap=document.getElementById('villageWrap'),villageEl=document.getElementById('village');
+const geoBase='https://bdapis.pro.bd/geo/v2.0';
+function pickArray(data){if(Array.isArray(data))return data;for(const k of ['data','districts','upazilas','results'])if(Array.isArray(data?.[k]))return data[k];return []}
+function itemId(x){return x.id??x._id??x.district_id??x.upazila_id??x.upazilla_id??''}
+function itemName(x){return x.bn_name??x.name_bn??x.districtbn??x.upazilabn??x.unionbn??x.name??x.en_name??x.district??x.upazila??x.union??''}
+function optionText(x,lang){let bn=x.bn_name||x.name_bn||x.districtbn||x.upazilabn||x.unionbn||x.name||x.en_name||x.district||x.upazila||x.union||'';let en=x.name||x.en_name||x.name_en||x.district||x.upazila||x.union||x.district_en||x.upazila_en||x.union_en||bn;return lang==='en'?en:bn}
+async function loadDistricts(){try{let r=await fetch(geoBase+'/districts');if(!r.ok)throw Error('district api');let data=pickArray(await r.json());districtEl.innerHTML='<option value="">জেলা নির্বাচন করুন / Select district</option>'+data.map(x=>`<option value="${itemId(x)}" data-name="${itemName(x)}" data-bn="${optionText(x,"bn")}" data-en="${optionText(x,"en")}">${optionText(x,localStorage.getItem("qayes_lang")||"bn")}</option>`).join('');}catch(e){districtEl.innerHTML='<option value="">জেলা লোড হয়নি—আবার চেষ্টা করুন / Could not load districts</option>'}}
+districtEl.addEventListener('change',async()=>{upazilaEl.disabled=true;unionEl.disabled=true;upazilaEl.innerHTML='<option value="">লোড হচ্ছে... / Loading...</option>';unionEl.innerHTML='<option value="">আগে উপজেলা নির্বাচন করুন / Select upazila first</option>';villageWrap.hidden=true;villageEl.value='';if(!districtEl.value){upazilaEl.innerHTML='<option value="">আগে জেলা নির্বাচন করুন / Select district first</option>';return}try{let r=await fetch(geoBase+'/upazilas/'+encodeURIComponent(districtEl.value));if(!r.ok)throw Error('upazila api');let data=pickArray(await r.json());upazilaEl.innerHTML='<option value="">উপজেলা নির্বাচন করুন / Select upazila</option>'+data.map(x=>`<option value="${itemId(x)}" data-name="${itemName(x)}" data-bn="${optionText(x,"bn")}" data-en="${optionText(x,"en")}">${optionText(x,localStorage.getItem("qayes_lang")||"bn")}</option>`).join('');upazilaEl.disabled=false}catch(e){upazilaEl.innerHTML='<option value="">উপজেলা লোড হয়নি / Could not load upazilas</option>'}});
+upazilaEl.addEventListener('change',async()=>{unionEl.disabled=true;unionEl.innerHTML='<option value="">লোড হচ্ছে... / Loading...</option>';villageWrap.hidden=true;villageEl.value='';if(!upazilaEl.value){unionEl.innerHTML='<option value="">আগে উপজেলা নির্বাচন করুন / Select upazila first</option>';return}try{let r=await fetch(geoBase+'/unions/'+encodeURIComponent(upazilaEl.value));if(!r.ok)throw Error('union api');let data=pickArray(await r.json());unionEl.innerHTML='<option value="">ইউনিয়ন নির্বাচন করুন / Select union</option>'+data.map(x=>`<option value="${itemId(x)}" data-name="${itemName(x)}" data-bn="${optionText(x,"bn")}" data-en="${optionText(x,"en")}">${optionText(x,localStorage.getItem("qayes_lang")||"bn")}</option>`).join('');unionEl.disabled=false}catch(e){unionEl.innerHTML='<option value="">ইউনিয়ন লোড হয়নি / Could not load unions</option>'}});
+unionEl.addEventListener('change',()=>{villageWrap.hidden=!unionEl.value;villageEl.required=!!unionEl.value});
+document.querySelector('form').addEventListener('submit',e=>{let d=districtEl.options[districtEl.selectedIndex]?.text||'',u=upazilaEl.options[upazilaEl.selectedIndex]?.text||'',un=unionEl.options[unionEl.selectedIndex]?.text||'',v=villageEl.value.trim(),extra=document.getElementById('detailAddress').value.trim();if(!districtEl.value||!upazilaEl.value||!unionEl.value||!v){e.preventDefault();alert('জেলা, উপজেলা, ইউনিয়ন ও গ্রামের নাম নির্বাচন/লিখুন। / Complete district, upazila, union and village.');return}document.getElementById('fullAddress').value=[d,u,un,v,extra].filter(Boolean).join(', ')});
+function setCheckoutLang(lang){localStorage.setItem('qayes_lang',lang);document.documentElement.lang=lang;document.querySelectorAll('[data-bn][data-en]').forEach(el=>{el.textContent=el.dataset[lang]});let btn=document.getElementById('checkoutLang');if(btn)btn.textContent=lang==='bn'?'EN':'বাংলা';[districtEl,upazilaEl,unionEl].forEach(sel=>{Array.from(sel.options).forEach(o=>{if(o.dataset.bn)o.textContent=lang==='bn'?o.dataset.bn:o.dataset.en})})}
+document.getElementById('checkoutLang').addEventListener('click',()=>setCheckoutLang((localStorage.getItem('qayes_lang')||'bn')==='bn'?'en':'bn'));
+setCheckoutLang(localStorage.getItem('qayes_lang')||'bn');
+loadDistricts();
+const sub={{subtotal|tojson}},kg={{total_kg|tojson}},area=document.getElementById('area');function calc(){let b={fulgazi:60,feni:80,outside:120}[area.value],extra=Math.ceil(Math.max(0,kg-2))*10;document.getElementById('delivery').textContent=b===undefined?'ডেলিভারি চার্জ: এলাকা নির্বাচন করুন':'ডেলিভারি চার্জ: ৳'+(b+extra);document.getElementById('grand').textContent=(sub+(b===undefined?0:b+extra)).toFixed(2)}area.addEventListener('change',calc);calc();</script></html>''',entries=entries,subtotal=subtotal,total_kg=total_kg,options=options,error=error)
 
 
 @app.route("/order/<int:pid>", methods=["GET", "POST"])
@@ -784,7 +814,7 @@ button{background:linear-gradient(90deg,#1769aa,#124d82);color:white;border:0;pa
 <div class="product"><h3>{{p['name']}}</h3><div class="price">৳{{price}} / {{'কেজি' if unit_type=='kg' else 'পিস'}}</div><p class="small">স্টকে আছে: {{stock_kg if unit_type=='kg' else stock_piece}} {{'কেজি' if unit_type=='kg' else 'পিস'}}</p></div>
 {% if error %}<p class="error">{{error}}</p>{% endif %}
 <form method="post">
-<label>আপনার নাম</label><input name="name" required>
+<label data-bn="আপনার নাম" data-en="Your name">আপনার নাম</label><input name="name" required>
 <label>মোবাইল নম্বর</label><input name="phone" type="tel" required>
 <label>সম্পূর্ণ ঠিকানা</label><textarea name="address" required rows="3"></textarea>
 {% if unit_type == 'kg' %}<label>কতটুকু ওজন নিতে চান?</label>
@@ -792,7 +822,7 @@ button{background:linear-gradient(90deg,#1769aa,#124d82);color:white;border:0;pa
 {% if not weights %}<p class="small">দুঃখিত, বর্তমানে অর্ডারের জন্য পর্যাপ্ত স্টক নেই।</p>{% endif %}
 {% else %}<label>কত পিস নিতে চান?</label><input id="pieceQty" name="piece_qty" type="number" min="1" max="{{stock_piece}}" step="1" value="1" required>
 {% if stock_piece < 1 %}<p class="small">দুঃখিত, বর্তমানে স্টক নেই।</p>{% endif %}{% endif %}
-<label>পেমেন্ট পদ্ধতি</label>
+<label data-bn="পেমেন্ট পদ্ধতি" data-en="Payment method">পেমেন্ট পদ্ধতি</label>
 {% if payment_options %}<select name="payment_method" required>{% for value,label in payment_options %}<option value="{{value}}">{{label}}</option>{% endfor %}</select>
 {% else %}<p class="error">বর্তমানে কোনো পেমেন্ট পদ্ধতি চালু নেই।</p>{% endif %}
 <div class="total">পণ্যের মূল্য: ৳<span id="subtotal">0.00</span><br>
