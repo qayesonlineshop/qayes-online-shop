@@ -660,6 +660,8 @@ def order_product(pid):
         except (InvalidOperation, TypeError, ValueError):
             delivery_charge = Decimal("60")
         unit_type = p.get("unit_type") or "kg"
+        if unit_type not in {"kg", "piece"}:
+            return "পণ্যের বিক্রির ধরন সঠিক নয়।", 400
         stock_kg = Decimal(str(p.get("stock_kg") if p.get("stock_kg") is not None else p["stock"]))
         stock_piece = int(p["stock"] or 0)
         price = Decimal(str(p["price_bdt"]))
