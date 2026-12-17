@@ -229,6 +229,9 @@ def edit_product(pid):
     except ValueError as e:
         return jsonify(error=str(e)), 400
 
+    if "unit_type" in d and str(d["unit_type"]) not in {"kg", "piece"}:
+        return jsonify(error="বিক্রির ধরন সঠিক নয়।"), 400
+
     fields = [k for k in ("name", "category", "description", "price_bdt",
                           "image_url", "active", "stock_kg", "unit_type", "stock") if k in d]
 
@@ -330,6 +333,7 @@ def cart_checkout():
                 pid = int(item["product_id"]); p = by_id[pid]
                 qty = Decimal(str(item["quantity"]))
                 unit = p.get("unit_type") or "kg"
+                if unit not in {"kg", "piece"}: raise ValueError()
                 if qty <= 0: raise ValueError()
                 if unit == "kg":
                     if qty * 100 % 5 != 0: raise ValueError()
