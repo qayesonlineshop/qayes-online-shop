@@ -272,50 +272,49 @@ def delete_order(order_id):
 
 @app.route("/my-orders", methods=["GET", "POST"])
 def my_orders():
-    order = None
+    found_orders = []
     error = ""
+    phone_value = ""
+    order_id_value = ""
     if request.method == "POST":
-        try:
-            order_id = int(request.form.get("order_id", "0"))
-            phone = request.form.get("phone", "").strip()
-            if not order_id or not phone:
-                raise ValueError()
+        phone_value = request.form.get("phone", "").strip()
+        order_id_value = request.form.get("order_id", "").strip()
+        if not phone_value:
+            error = "অর্ডারের সময় দেওয়া মোবাইল নম্বর লিখুন।"
+        else:
             with db() as c:
-                order = c.execute("""
-                    SELECT orders.*, products.name AS product_name
-                    FROM orders LEFT JOIN products ON products.id=orders.product_id
-                    WHERE orders.id=%s AND regexp_replace(COALESCE(orders.phone,''), '\\D', '', 'g')
-                          = regexp_replace(%s, '\\D', '', 'g')
-                """, (order_id, phone)).fetchone()
-                if order:
-                    order["items"] = c.execute("SELECT product_name,unit_type,quantity,line_total FROM order_items WHERE order_id=%s ORDER BY id", (order_id,)).fetchall()
-            if not order:
-                error = "অর্ডার নম্বর বা মোবাইল নম্বর সঠিক নয়।"
-        except (ValueError, TypeError):
-            error = "সঠিক অর্ডার নম্বর ও মোবাইল নম্বর দিন।"
+                sql = """SELECT orders.*, products.name AS product_name
+                         FROM orders LEFT JOIN products ON products.id=orders.product_id
+                         WHERE regexp_replace(COALESCE(orders.phone,''), '\\D', '', 'g')
+                               = regexp_replace(%s, '\\D', '', 'g')"""
+                args = [phone_value]
+                if order_id_value:
+                    try:
+                        sql += " AND orders.id=%s"
+                        args.append(int(order_id_value))
+                    except ValueError:
+                        error = "অর্ডার নম্বর সঠিক নয়।"
+                if not error:
+                    found_orders = c.execute(sql + " ORDER BY orders.id DESC LIMIT 30", args).fetchall()
+                    for o in found_orders:
+                        o["items"] = c.execute("SELECT product_name,unit_type,quantity,line_total FROM order_items WHERE order_id=%s ORDER BY id", (o["id"],)).fetchall()
+                    if not found_orders:
+                        error = "এই মোবাইল নম্বরে কোনো অর্ডার পাওয়া যায়নি। নম্বরটি ঠিক আছে কি না দেখুন।"
     return render_template_string("""
-    <!doctype html><html lang="bn"><meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <!doctype html><html lang="bn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <title>আমার অর্ডার — Qayes Online Shop</title>
-    <body style="font-family:Arial;background:#f4f7ff;padding:18px;color:#10234b">
-    <main style="max-width:520px;margin:20px auto;background:white;padding:22px;border-radius:16px">
-    <h2>আমার অর্ডার</h2>
-    <p>অর্ডারের অবস্থা দেখতে অর্ডার নম্বর ও অর্ডারের সময় দেওয়া মোবাইল নম্বর লিখুন।</p>
+    <body style="font-family:Arial,'Noto Sans Bengali',sans-serif;background:#f4f7ff;padding:18px;color:#10234b">
+    <main style="max-width:620px;margin:20px auto;background:white;padding:22px;border-radius:16px">
+    <h2>আমার অর্ডার</h2><p>অর্ডার খুঁজতে আপনার মোবাইল নম্বর দিন। চাইলে নির্দিষ্ট অর্ডার নম্বরও দিতে পারেন।</p>
     {% if error %}<p style="color:#b42318">{{error}}</p>{% endif %}
-    <form method="post">
-      <label>অর্ডার নম্বর</label><input name="order_id" type="number" min="1" required style="width:100%;padding:12px;box-sizing:border-box;margin:6px 0 12px">
-      <label>মোবাইল নম্বর</label><input name="phone" type="tel" required style="width:100%;padding:12px;box-sizing:border-box;margin:6px 0 12px">
-      <button style="padding:12px 18px;background:#0756a8;color:white;border:0;border-radius:8px">অর্ডার দেখুন</button>
-    </form>
-    {% if order %}
-    <hr><h3>অর্ডার #{{order.id}}</h3>
-    <p>পণ্যসমূহ: {% if order.items %}{% for it in order.items %}{{it.product_name}} ({{it.quantity}} {{'কেজি' if it.unit_type=='kg' else 'পিস'}}) — ৳{{it.line_total}}{% if not loop.last %}, {% endif %}{% endfor %}{% else %}{{order.product_name or 'পণ্য'}}{% endif %}</p>
-    <p>পরিমাণ: {{order.weight_kg ~ ' কেজি' if order.quantity_unit=='kg' and order.weight_kg is not none else (order.quantity or 0) ~ ' পিস'}}</p>
-    <p>সর্বমোট: ৳{{order.total}}</p><p>পেমেন্ট: {{order.payment_method}}</p>
-    <p>অর্ডারের অবস্থা: <b>{{order.status or 'Pending'}}</b></p>
-    {% endif %}
-    <p><a href="/">দোকানে ফিরে যান</a></p></main></body></html>
-    """, order=order, error=error)
+    <form method="post"><label>মোবাইল নম্বর</label><input name="phone" type="tel" value="{{phone_value}}" required style="width:100%;padding:12px;box-sizing:border-box;margin:6px 0 12px">
+    <label>অর্ডার নম্বর (ঐচ্ছিক)</label><input name="order_id" type="number" min="1" value="{{order_id_value}}" style="width:100%;padding:12px;box-sizing:border-box;margin:6px 0 12px">
+    <button style="padding:12px 18px;background:#0756a8;color:white;border:0;border-radius:8px">আমার অর্ডার দেখুন</button></form>
+    {% for order in found_orders %}<hr><h3>অর্ডার #{{order.id}}</h3>
+    <p>পণ্যসমূহ: {% if order.items %}{% for it in order.items %}{{it.product_name}} — {{it.quantity}} {{'কেজি' if it.unit_type=='kg' else 'পিস'}} (৳{{it.line_total}}){% if not loop.last %}, {% endif %}{% endfor %}{% else %}{{order.product_name or 'পণ্য'}}{% endif %}</p>
+    <p>পণ্যের মূল্য: ৳{{order.subtotal or 0}} · ডেলিভারি: ৳{{order.delivery_charge or 0}}</p><p>সর্বমোট: ৳{{order.total}}</p><p>পেমেন্ট: {{order.payment_method}}</p><p>অবস্থা: <b>{{order.status or 'Pending'}}</b></p>
+    {% endfor %}<p><a href="/">দোকানে ফিরে যান</a></p></main></body></html>
+    """, found_orders=found_orders, error=error, phone_value=phone_value, order_id_value=order_id_value)
 
 
 @app.route("/admin", methods=["GET", "POST"])
@@ -436,9 +435,9 @@ button{background:linear-gradient(100deg,#0756a8,#087be1);color:white;border:0;p
 <label>পণ্যের নাম</label><input name="name" value="{{p['name']}}" required>
 <label>ক্যাটাগরি</label><input name="category" value="{{p['category'] or ''}}">
 <label>বিবরণ</label><textarea name="description">{{p['description'] or ''}}</textarea>
-<label>বিক্রির ধরন</label><select name="unit_type"><option value="kg" {% if p['unit_type']=='kg' %}selected{% endif %}>কেজি</option><option value="piece" {% if p['unit_type']=='piece' %}selected{% endif %}>পিস</option></select>
+<label>বিক্রির ধরন</label><select name="unit_type" onchange="this.form.querySelector('[name=stock]').step=this.value==='kg'?'0.05':'1';this.form.querySelector('[data-stock-label]').textContent=this.value==='kg'?'স্টক (কেজি)':'স্টক (পিস)';"><option value="kg" {% if p['unit_type']=='kg' %}selected{% endif %}>কেজি</option><option value="piece" {% if p['unit_type']=='piece' %}selected{% endif %}>পিস</option></select>
 <div class="grid"><div><label>এককপ্রতি দাম (৳)</label><input name="price_bdt" type="number" min="0" step="0.01" value="{{p['price_bdt']}}" required></div>
-<div><label>স্টক (কেজি/পিস)</label><input name="stock" type="number" min="0" step="0.05" value="{{p['stock_kg'] if p['unit_type']=='kg' else p['stock']}}" required></div></div>
+<div><label data-stock-label>স্টক ({{'কেজি' if p['unit_type']=='kg' else 'পিস'}})</label><input name="stock" type="number" min="0" step="{{'0.05' if p['unit_type']=='kg' else '1'}}" value="{{p['stock_kg'] if p['unit_type']=='kg' else p['stock']}}" required></div></div>
 <label>নতুন ছবি আপলোড করুন</label><input type="file" name="image" accept="image/png,image/jpeg,image/webp,image/gif"><label>অথবা ছবির URL</label><input name="image_url" value="{{p['image_url'] or ''}}">
 <button type="submit">পরিবর্তন সংরক্ষণ</button>
 <button type="button" onclick="deleteProduct({{p['id']}})" style="background:#b42318">পণ্য সরান</button>
@@ -546,18 +545,37 @@ def _delivery(area, total_kg):
     return base + extra.to_integral_value(rounding="ROUND_CEILING") * Decimal("10")
 
 
-@app.get("/cart/add/<int:pid>")
+@app.route("/cart/add/<int:pid>", methods=["GET", "POST"])
 def cart_add(pid):
     with db() as c:
         p = c.execute("SELECT * FROM products WHERE id=%s AND active=1", (pid,)).fetchone()
-    if not p: return "পণ্য পাওয়া যায়নি", 404
-    cart = _cart_data(); key = str(pid)
-    step = Decimal("1")
-    qty = Decimal(cart.get(key, "0")) + step
-    stock = Decimal(str(p["stock_kg"] if p["unit_type"] == "kg" and p["stock_kg"] is not None else p["stock"] or 0))
-    if qty > stock: return "পর্যাপ্ত স্টক নেই। <a href='/'>ফিরে যান</a>", 400
-    cart[key] = str(qty); session["cart"] = cart
-    return redirect(url_for("cart_view"))
+    if not p:
+        return "পণ্য পাওয়া যায়নি। <a href='/'>ফিরে যান</a>", 404
+    unit = p.get("unit_type") or "kg"
+    stock = Decimal(str(p["stock_kg"] if unit == "kg" and p.get("stock_kg") is not None else p.get("stock") or 0))
+    error = ""
+    if request.method == "POST":
+        try:
+            qty = Decimal(request.form.get("quantity", "0"))
+            step = Decimal("0.05") if unit == "kg" else Decimal("1")
+            cart = _cart_data()
+            existing = Decimal(cart.get(str(pid), "0"))
+            if qty <= 0 or qty % step or existing + qty > stock:
+                raise ValueError()
+            cart[str(pid)] = str(existing + qty)
+            session["cart"] = cart
+            return redirect(url_for("cart_view"))
+        except (InvalidOperation, ValueError):
+            error = "পরিমাণ সঠিক নয় অথবা পর্যাপ্ত স্টক নেই।"
+    default_qty = "0.05" if unit == "kg" else "1"
+    return render_template_string("""<!doctype html><html lang='bn'><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>পণ্যের পরিমাণ</title>
+    <body style='font-family:Arial;background:#f3f6fc;padding:16px;color:#14284b'><main style='max-width:500px;margin:20px auto;background:white;padding:22px;border-radius:16px'>
+    <a href='/'>← দোকানে ফিরুন</a><h2>{{p.name}}</h2><p>দাম: ৳{{p.price_bdt}} / {{'কেজি' if unit=='kg' else 'পিস'}}</p>
+    <p>স্টকে আছে: {{stock}} {{'কেজি' if unit=='kg' else 'পিস'}}</p>{% if error %}<p style='color:#b42318'>{{error}}</p>{% endif %}
+    <form method='post'><label>{{'কত কেজি/গ্রাম নিতে চান?' if unit=='kg' else 'কত পিস নিতে চান?'}}</label>
+    <input name='quantity' type='number' min='{{"0.05" if unit=="kg" else "1"}}' max='{{stock}}' step='{{"0.05" if unit=="kg" else "1"}}' value='{{default_qty}}' required style='width:100%;padding:13px;box-sizing:border-box;margin:10px 0'>
+    {% if unit=='kg' %}<small>০.০৫ কেজি = ৫০ গ্রাম · ০.১০ কেজি = ১০০ গ্রাম · ০.২৫ কেজি = ২৫০ গ্রাম · ০.৫০ কেজি = ৫০০ গ্রাম · ১ কেজি = ১০০০ গ্রাম</small>{% endif %}
+    <button style='width:100%;padding:14px;background:#0756a8;color:white;border:0;border-radius:9px;margin-top:15px;font-weight:bold'>কার্টে যোগ করুন</button></form></main></body></html>""", p=p, unit=unit, stock=stock, error=error, default_qty=default_qty)
 
 
 @app.route("/cart", methods=["GET", "POST"])
@@ -624,7 +642,7 @@ def checkout():
                     locked.append((p,qty,line))
             if not error:
                 total=(subtotal+delivery).quantize(Decimal("0.01")); first,first_qty,_=locked[0]
-                oid=c.execute("""INSERT INTO orders(product_id,customer_name,phone,address,quantity,total,payment_method,delivery_charge,weight_kg,quantity_unit,delivery_area,subtotal) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id""",(first["id"],name,phone,address,int(first_qty*1000) if first["unit_type"]=="kg" else int(first_qty),total,payment,delivery,total_kg,"kg",area,subtotal)).fetchone()["id"]
+                oid=c.execute("""INSERT INTO orders(product_id,customer_name,phone,address,quantity,total,payment_method,delivery_charge,weight_kg,quantity_unit,delivery_area,subtotal) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id""",(first["id"],name,phone,address,int(first_qty*1000) if first["unit_type"]=="kg" else int(first_qty),total,payment,delivery,total_kg if total_kg > 0 else None,"kg" if total_kg > 0 else "piece",area,subtotal)).fetchone()["id"]
                 for p,qty,line in locked:
                     c.execute("INSERT INTO order_items(order_id,product_id,product_name,unit_type,quantity,unit_price,line_total) VALUES(%s,%s,%s,%s,%s,%s,%s)",(oid,p["id"],p["name"],p["unit_type"],qty,p["price_bdt"],line))
                     if p["unit_type"]=="kg": c.execute("UPDATE products SET stock_kg=stock_kg-%s WHERE id=%s",(qty,p["id"]))
