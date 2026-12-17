@@ -311,7 +311,7 @@ def my_orders():
     <label>অর্ডার নম্বর (ঐচ্ছিক)</label><input name="order_id" type="number" min="1" value="{{order_id_value}}" style="width:100%;padding:12px;box-sizing:border-box;margin:6px 0 12px">
     <button style="padding:12px 18px;background:#0756a8;color:white;border:0;border-radius:8px">আমার অর্ডার দেখুন</button></form>
     {% for order in found_orders %}<hr><h3>অর্ডার #{{order.id}}</h3>
-    <p>পণ্যসমূহ: {% if order.items %}{% for it in order.items %}{{it.product_name}} — {{it.quantity}} {{'কেজি' if it.unit_type=='kg' else 'পিস'}} (৳{{it.line_total}}){% if not loop.last %}, {% endif %}{% endfor %}{% else %}{{order.product_name or 'পণ্য'}}{% endif %}</p>
+    <p>পণ্যসমূহ: {% if order['items'] %}{% for it in order['items'] %}{{it.product_name}} — {{it.quantity}} {{'কেজি' if it.unit_type=='kg' else 'পিস'}} (৳{{it.line_total}}){% if not loop.last %}, {% endif %}{% endfor %}{% else %}{{order.product_name or 'পণ্য'}}{% endif %}</p>
     <p>পণ্যের মূল্য: ৳{{order.subtotal or 0}} · ডেলিভারি: ৳{{order.delivery_charge or 0}}</p><p>সর্বমোট: ৳{{order.total}}</p><p>পেমেন্ট: {{order.payment_method}}</p><p>অবস্থা: <b>{{order.status or 'Pending'}}</b></p>
     {% endfor %}<p><a href="/">দোকানে ফিরে যান</a></p></main></body></html>
     """, found_orders=found_orders, error=error, phone_value=phone_value, order_id_value=order_id_value)
