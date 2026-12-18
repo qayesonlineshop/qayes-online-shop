@@ -175,8 +175,12 @@ footer{text-align:center;color:#8793a6;font-size:11px;padding:25px}
 
 /* Requested layout: 2 columns on mobile, 4 columns on desktop */
 .products{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}
+/* Larger product-photo area; contain keeps the whole product visible. */
+.pic{height:clamp(165px,28vw,235px);min-height:165px;padding:0}
+.pic img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain!important;object-position:center!important}
 @media(min-width:700px){
   .products{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px}
+  .pic{height:220px;min-height:220px}
 }
 
 </style></head><body>
@@ -434,8 +438,8 @@ def admin():
                     raise ValueError("পণ্যের নাম দিন।")
                 with db() as c:
                     c.execute("""INSERT INTO products
-                      (name,name_en,category,description,description_en,price_bdt,stock,image_url,stock_kg,unit_type)
-                      VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+                      (name,name_en,category,description,description_en,price_bdt,stock,image_url,stock_kg,unit_type,weight_per_piece_kg)
+                      VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
                       (name, request.form.get("name_en", ""), request.form.get("category", ""),
                        request.form.get("description", ""), request.form.get("description_en", ""),
                        float(request.form.get("price_bdt", 0)), int(float(request.form.get("stock", 0))),
@@ -483,6 +487,9 @@ label{display:block;margin:10px 0 5px;font-size:13px;font-weight:700;color:#1b31
 button{background:linear-gradient(100deg,#0756a8,#087be1 75%,#ff9800);color:white;border:0;padding:11px 15px;border-radius:10px;margin-top:10px;font-weight:800;cursor:pointer;box-shadow:0 4px 10px #0756a822}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .check{display:flex;align-items:center;gap:8px}.check input{width:auto}
+.admin-category-filter{background:#f5f8ff;border:1px solid #dce7f7;border-radius:13px;padding:12px 14px;margin:0 0 12px}
+.admin-category-filter label{margin-top:0}.admin-category-filter select{background:#fff}
+.item[hidden]{display:none!important}
 .item{border-top:1px solid #e5edf7;padding:16px 0;display:grid;grid-template-columns:120px minmax(180px,1fr);gap:8px 16px;align-items:start}
 .item>img{display:block;width:105px;height:110px;max-width:100%;object-fit:contain!important;object-position:center center!important;background:#f3f7ff;border-radius:12px;padding:6px;grid-row:span 2}
 .item>.edit-form{grid-column:1/-1;background:#f7faff;border:1px solid #e4edf9;padding:14px;border-radius:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}
@@ -529,7 +536,17 @@ button{background:linear-gradient(100deg,#0756a8,#087be1 75%,#ff9800);color:whit
 <button name="action" value="add">Add Product</button></form></div>
 
 <div class="box" id="products-admin"><h3 data-bn="পণ্যসমূহ ({{rows|length}})" data-en="Products ({{rows|length}})">Products ({{rows|length}})</h3>
-{% for p in rows %}<div class="item">
+<div class="admin-category-filter"><label for="adminCategoryFilter">ক্যাটাগরি অনুযায়ী পণ্য দেখুন / Filter products by category</label>
+<select id="adminCategoryFilter" onchange="filterAdminProducts()">
+<option value="">সব ক্যাটাগরি / All Categories</option>
+<option value="মসলা">মসলা</option><option value="মিক্সড ড্রাই ফুড">মিক্সড ড্রাই ফুড</option>
+<option value="জেন্টস আইটেম">জেন্টস আইটেম</option><option value="লেডিস আইটেম">লেডিস আইটেম</option>
+<option value="বিউটি আইটেম">বিউটি আইটেম</option><option value="বেবি আইটেম">বেবি আইটেম</option>
+<option value="খেলনা">খেলনা</option><option value="ইলেকট্রনিক সামগ্রী">ইলেকট্রনিক সামগ্রী</option>
+<option value="মোবাইল সামগ্রী">মোবাইল সামগ্রী</option><option value="ফুড আইটেম">ফুড আইটেম</option>
+<option value="মুদি আইটেম">মুদি আইটেম</option>
+</select><p class="small" id="adminFilterCount">সব পণ্য দেখানো হচ্ছে।</p></div>
+{% for p in rows %}<div class="item" data-category="{{p['category'] or ''}}">
 {% if p['image_url'] %}<img src="{{p['image_url']}}"><br>{% endif %}
 <strong data-bn="{{p['name']}}" data-en="{{p['name_en'] or p['name']}}">{{p['name']}}</strong><br>৳{{p['price_bdt']}} / {{'কেজি' if p['unit_type']=='kg' else 'পিস'}} · স্টক: {{p['stock_kg'] or 0 if p['unit_type']=='kg' else p['stock' ]}} {{'কেজি' if p['unit_type']=='kg' else 'পিস'}}
 <form class="edit-form" enctype="multipart/form-data" onsubmit="return editProduct(event,{{p['id']}})">
@@ -547,6 +564,22 @@ button{background:linear-gradient(100deg,#0756a8,#087be1 75%,#ff9800);color:whit
 <button type="button" onclick="deleteProduct({{p['id']}})" style="background:#b42318">পণ্য সরান</button>
 </form></div>{% else %}<p>এখনো কোনো পণ্য নেই।</p>{% endfor %}</div>
 <script>
+// Filter the existing product cards by the same categories used on the customer page.
+function filterAdminProducts(){
+  const select=document.getElementById('adminCategoryFilter');
+  const wanted=(select?.value||'').trim();
+  const cards=Array.from(document.querySelectorAll('#products-admin .item'));
+  let shown=0;
+  cards.forEach(card=>{
+    const category=(card.dataset.category||'').trim();
+    const match=!wanted||category===wanted;
+    card.hidden=!match;
+    if(match)shown++;
+  });
+  const count=document.getElementById('adminFilterCount');
+  if(count)count.textContent=wanted?(shown+'টি পণ্য দেখানো হচ্ছে: '+wanted):(shown+'টি পণ্য দেখানো হচ্ছে।');
+}
+filterAdminProducts();
 // Keep the Admin Key entered in Shop Settings synced to product and order forms.
 const visibleAdminKey = document.querySelector('input[type="password"][name="admin_key"]');
 function syncAdminKey(){
