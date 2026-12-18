@@ -143,6 +143,29 @@ def home():
 footer{text-align:center;color:#8793a6;font-size:11px;padding:25px}
 @media(min-width:700px){.products{grid-template-columns:repeat(2,minmax(0,1fr))}.banner{min-height:270px}.cats{padding:16px 0 22px}.cat .ico{width:78px;height:78px}.wrap{max-width:1240px}.card{padding:12px}.pic{height:clamp(240px,26vw,330px);min-height:240px}.card h3{font-size:18px}.price{font-size:25px}}
 @media(max-width:420px){.top{padding:9px 10px}.toprow{min-height:62px}.brand-image{width:43px;height:43px}.brandname{font-size:25px}.brandname small{font-size:10px}.actions{gap:7px;font-size:19px}.menu{font-size:23px}.cat{flex-basis:72px;min-width:72px;font-size:10px}.cat .ico{width:57px;height:57px;font-size:29px}.banner{min-height:180px;padding:17px}.btxt h2{font-size:27px}.spices{font-size:55px}}
+
+/* First reference layout: compact cards and responsive multi-column grid */
+.products{gap:9px}
+.card{padding:6px;border-radius:15px}
+.pic{height:clamp(105px,18vw,175px);min-height:105px;width:100%;padding:4px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.pic img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain!important;object-position:center center!important}
+.card h3{font-size:13px;margin:7px 3px 4px;min-height:25px;line-height:1.25}
+.description{font-size:10px;line-height:1.35;margin:0 3px 6px;-webkit-line-clamp:2}
+.meta{gap:3px;margin:0 3px 6px;flex-wrap:wrap}
+.price{font-size:17px}.unit{font-size:9px}.stock{font-size:9px;padding:4px 5px}
+.buy{padding:8px 5px;font-size:11px}
+@media(min-width:560px){
+ .products{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+ .card{padding:7px}.pic{height:clamp(105px,14vw,175px)}
+ .banner{min-height:230px}.cats{padding:13px 0 18px}
+}
+@media(min-width:1100px){
+ .products{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+ .card{padding:9px}.pic{height:180px}.card h3{font-size:15px}
+ .price{font-size:20px}.description{font-size:11px}.stock{font-size:10px}
+ .buy{font-size:13px;padding:10px}
+}
+
 </style></head><body>
 <header class="top"><div class="toprow"><span class="menu">☰</span><div class="brand">__BRAND_LOGO__</div><div class="actions"><button id="langToggle" type="button" style="border:1px solid #ffffff99;background:#ffffff18;color:#fff;border-radius:18px;padding:6px 10px;font-weight:800">EN</button><span>⌕</span><a href="/cart" style="color:white;text-decoration:none">🛒</a><span>♙</span></div></div>
 <div class="search"><input id="search" placeholder="পণ্য খুঁজুন..." data-ph-bn="পণ্য খুঁজুন..." data-ph-en="Search products..." oninput="showProducts()"></div></header>
