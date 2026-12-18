@@ -113,6 +113,12 @@ def home():
     shop_settings = settings()
     logo_url = html.escape(str(shop_settings.get("logo_url", "")), quote=True)
     banner_url = html.escape(str(shop_settings.get("banner_url", "")), quote=True)
+    banner_title_bn = html.escape(str(shop_settings.get("banner_title_bn") or "১০০% খাঁটি,\\nমায়ের হাতের রান্নার মসলা")).replace("\\n", "<br>")
+    banner_title_en = html.escape(str(shop_settings.get("banner_title_en") or "100% Pure,\\nHomemade Cooking Spices")).replace("\\n", "<br>")
+    banner_text_bn = html.escape(str(shop_settings.get("banner_text_bn") or "বিশ্বস্ত পণ্য, সঠিক ওজন, ন্যায্য দাম"))
+    banner_text_en = html.escape(str(shop_settings.get("banner_text_en") or "Trusted products, accurate weight, fair prices"))
+    banner_cta_bn = html.escape(str(shop_settings.get("banner_cta_bn") or "এখনই অর্ডার করুন →"))
+    banner_cta_en = html.escape(str(shop_settings.get("banner_cta_en") or "Order Now →"))
     logo_html = (f'<img class="brand-image" src="{logo_url}" alt="Qayes logo"><div class="brandname">Qayes<small>— Online Shop —</small></div>' if logo_url else '<span class="logo">Q</span><div class="brandname">Qayes<small>— Online Shop —</small></div>')
     banner_style = (f'style="background-image:linear-gradient(90deg,#001c4ad9,#0755a566),url(&quot;{banner_url}&quot;);background-size:cover;background-position:center"' if banner_url else "")
     page = """<!doctype html><html lang="bn"><head><meta charset="utf-8">
@@ -147,7 +153,7 @@ footer{text-align:center;color:#8793a6;font-size:11px;padding:25px}
 /* First reference layout: compact cards and responsive multi-column grid */
 .products{gap:9px}
 .card{padding:6px;border-radius:15px}
-.pic{height:clamp(105px,18vw,175px);min-height:105px;width:100%;padding:4px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.pic{height:clamp(145px,24vw,210px);min-height:145px;width:100%;padding:4px;border-radius:10px;display:flex;align-items:center;justify-content:center}
 .pic img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain!important;object-position:center center!important}
 .card h3{font-size:13px;margin:7px 3px 4px;min-height:25px;line-height:1.25}
 .description{font-size:10px;line-height:1.35;margin:0 3px 6px;-webkit-line-clamp:2}
@@ -156,14 +162,21 @@ footer{text-align:center;color:#8793a6;font-size:11px;padding:25px}
 .buy{padding:8px 5px;font-size:11px}
 @media(min-width:560px){
  .products{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
- .card{padding:7px}.pic{height:clamp(105px,14vw,175px)}
+ .card{padding:7px}.pic{height:clamp(150px,20vw,220px)}
  .banner{min-height:230px}.cats{padding:13px 0 18px}
 }
 @media(min-width:1100px){
  .products{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
- .card{padding:9px}.pic{height:180px}.card h3{font-size:15px}
+ .card{padding:9px}.pic{height:230px}.card h3{font-size:15px}
  .price{font-size:20px}.description{font-size:11px}.stock{font-size:10px}
  .buy{font-size:13px;padding:10px}
+}
+
+
+/* Requested layout: 2 columns on mobile, 4 columns on desktop */
+.products{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}
+@media(min-width:700px){
+  .products{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px}
 }
 
 </style></head><body>
@@ -184,7 +197,7 @@ footer{text-align:center;color:#8793a6;font-size:11px;padding:25px}
 <button class="cat" data-category="ফুড আইটেম" onclick="selectCategory(this)"><span class="ico">🍱</span>ফুড আইটেম</button>
 <button class="cat" data-category="মুদি আইটেম" onclick="selectCategory(this)"><span class="ico">🛒</span>মুদি আইটেম</button>
 </div>
-<section class="banner" __BANNER_STYLE__><div class="btxt"><div class="eyebrow">QAYES ONLINE SHOP</div><h2 data-bn="১০০% খাঁটি,<br>মায়ের হাতের রান্নার মসলা" data-en="100% Pure,<br>Homemade Cooking Spices">১০০% খাঁটি,<br>মায়ের হাতের রান্নার মসলা</h2><p data-bn="বিশ্বস্ত পণ্য, সঠিক ওজন, ন্যায্য দাম" data-en="Trusted products, accurate weight, fair prices">বিশ্বস্ত পণ্য, সঠিক ওজন, ন্যায্য দাম</p><a class="cta" href="#products" data-bn="এখনই অর্ডার করুন →" data-en="Order Now →">এখনই অর্ডার করুন →</a></div><div class="spices">🥣🌶️</div></section>
+<section class="banner" __BANNER_STYLE__><div class="btxt"><div class="eyebrow">QAYES ONLINE SHOP</div><h2 data-bn="__BANNER_TITLE_BN__" data-en="__BANNER_TITLE_EN__">__BANNER_TITLE_BN__</h2><p data-bn="__BANNER_TEXT_BN__" data-en="__BANNER_TEXT_EN__">__BANNER_TEXT_BN__</p><a class="cta" href="#products" data-bn="__BANNER_CTA_BN__" data-en="__BANNER_CTA_EN__">__BANNER_CTA_BN__</a></div><div class="spices">🥣🌶️</div></section>
 <div class="heading" id="products"><h2 id="productHeading">🔥 সব পণ্য</h2><a href="#products" onclick="selectCategory(document.querySelector('#categoryFilters [data-category=\"সব\"]'))" data-bn="সব দেখুন →" data-en="View All →">সব দেখুন →</a></div>
 <div class="products" id="productsGrid"><div class="empty">পণ্য লোড হচ্ছে...</div></div></main>
 <footer data-bn="© Qayes Online Shop · আপনার আস্থাই আমাদের অঙ্গীকার" data-en="© Qayes Online Shop · Your trust is our promise">© Qayes Online Shop · আপনার আস্থাই আমাদের অঙ্গীকার</footer>
@@ -202,7 +215,10 @@ function applyLang(lang){localStorage.setItem('qayes_lang',lang);document.docume
 document.getElementById('langToggle').addEventListener('click',()=>applyLang(currentLang()==='bn'?'en':'bn'));
 applyLang(currentLang());loadProducts();
 </script></body></html>"""
-    return page.replace("__BRAND_LOGO__", logo_html).replace("__BANNER_STYLE__", banner_style)
+    (page.replace("__BRAND_LOGO__", logo_html).replace("__BANNER_STYLE__", banner_style)
+            .replace("__BANNER_TITLE_BN__", banner_title_bn).replace("__BANNER_TITLE_EN__", banner_title_en)
+            .replace("__BANNER_TEXT_BN__", banner_text_bn).replace("__BANNER_TEXT_EN__", banner_text_en)
+            .replace("__BANNER_CTA_BN__", banner_cta_bn).replace("__BANNER_CTA_EN__", banner_cta_en))
 
 
 @app.get("/uploads/<path:filename>")
@@ -390,6 +406,12 @@ def admin():
                 vals = {
                     "shop_name": request.form.get("shop_name", "Qayes Online Shop"),
                     "logo_url": logo_url, "banner_url": banner_url,
+                    "banner_title_bn": request.form.get("banner_title_bn", "").strip(),
+                    "banner_title_en": request.form.get("banner_title_en", "").strip(),
+                    "banner_text_bn": request.form.get("banner_text_bn", "").strip(),
+                    "banner_text_en": request.form.get("banner_text_en", "").strip(),
+                    "banner_cta_bn": request.form.get("banner_cta_bn", "").strip(),
+                    "banner_cta_en": request.form.get("banner_cta_en", "").strip(),
                     "card_enabled": "1" if request.form.get("card_enabled") else "0",
                     "bkash_enabled": "1" if request.form.get("bkash_enabled") else "0",
                     "nagad_enabled": "1" if request.form.get("nagad_enabled") else "0",
@@ -479,6 +501,13 @@ button{background:linear-gradient(100deg,#0756a8,#087be1 75%,#ff9800);color:whit
 <label>Shop Name</label><input name="shop_name" value="{{s.get('shop_name','Qayes Online Shop')}}">
 <p data-bn="ডেলিভারি চার্জ ঠিকানা ও ওজন অনুযায়ী অটোমেটিক হিসাব হবে: ফেনীতে প্রথম ২ কেজি ৮০৳, ফেনীর বাইরে ১২০৳; অতিরিক্ত প্রতি ৫০০ গ্রামে ৫৳।" data-en="Delivery is calculated automatically by address and weight: ৳80 for first 2 kg in Feni, ৳120 outside Feni, plus ৳5 per extra 500 g.">ডেলিভারি চার্জ ঠিকানা ও ওজন অনুযায়ী অটোমেটিক হিসাব হবে: ফেনীতে প্রথম ২ কেজি ৮০৳, ফেনীর বাইরে ১২০৳; অতিরিক্ত প্রতি ৫০০ গ্রামে ৫৳।</p>
 <label>ওয়েবসাইটের লোগো ছবি (আপনার দেওয়া Qayes লোগো)</label><input type="file" name="logo_image" accept="image/png,image/jpeg,image/webp"><small>নতুন লোগো দিলে আগেরটি পরিবর্তন হবে।</small><label>অথবা Logo Image URL</label><input name="logo_url" value="{{s.get('logo_url','')}}" placeholder="https://..."><label>জনপ্রিয় পণ্যের উপরের ব্যানার ছবি</label><input type="file" name="banner_image" accept="image/png,image/jpeg,image/webp"><small>এখান থেকে হোমপেজের ব্যানার পরিবর্তন করতে পারবেন।</small><label>অথবা Banner Image URL</label><input name="banner_url" value="{{s.get('banner_url','')}}" placeholder="https://...">
+<h4>Banner Text / ব্যানারের লেখা</h4>
+<label>বাংলা শিরোনাম</label><textarea name="banner_title_bn" rows="2">{{s.get('banner_title_bn','১০০% খাঁটি,\\nমায়ের হাতের রান্নার মসলা')}}</textarea>
+<label>English Title</label><textarea name="banner_title_en" rows="2">{{s.get('banner_title_en','100% Pure,\\nHomemade Cooking Spices')}}</textarea>
+<label>বাংলা বিবরণ</label><input name="banner_text_bn" value="{{s.get('banner_text_bn','বিশ্বস্ত পণ্য, সঠিক ওজন, ন্যায্য দাম')}}">
+<label>English Description</label><input name="banner_text_en" value="{{s.get('banner_text_en','Trusted products, accurate weight, fair prices')}}">
+<label>বাংলা বাটনের লেখা</label><input name="banner_cta_bn" value="{{s.get('banner_cta_bn','এখনই অর্ডার করুন →')}}">
+<label>English Button Text</label><input name="banner_cta_en" value="{{s.get('banner_cta_en','Order Now →')}}">
 <div class="grid">
 <label class="check"><input type="checkbox" name="card_enabled" {% if s.get('card_enabled','1')=='1' %}checked{% endif %}> Card</label>
 <label class="check"><input type="checkbox" name="bkash_enabled" {% if s.get('bkash_enabled','1')=='1' %}checked{% endif %}> bKash</label>
