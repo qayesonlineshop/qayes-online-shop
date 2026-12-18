@@ -215,7 +215,7 @@ function applyLang(lang){localStorage.setItem('qayes_lang',lang);document.docume
 document.getElementById('langToggle').addEventListener('click',()=>applyLang(currentLang()==='bn'?'en':'bn'));
 applyLang(currentLang());loadProducts();
 </script></body></html>"""
-    (page.replace("__BRAND_LOGO__", logo_html).replace("__BANNER_STYLE__", banner_style)
+    return (page.replace("__BRAND_LOGO__", logo_html).replace("__BANNER_STYLE__", banner_style)
             .replace("__BANNER_TITLE_BN__", banner_title_bn).replace("__BANNER_TITLE_EN__", banner_title_en)
             .replace("__BANNER_TEXT_BN__", banner_text_bn).replace("__BANNER_TEXT_EN__", banner_text_en)
             .replace("__BANNER_CTA_BN__", banner_cta_bn).replace("__BANNER_CTA_EN__", banner_cta_en))
