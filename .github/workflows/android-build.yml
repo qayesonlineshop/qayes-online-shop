@@ -38,23 +38,23 @@ jobs:
       - name: Install Android SDK packages
         run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
 
+      
       - name: Extract Android project
         run: |
           mkdir -p extracted
           unzip -o "qayes_android_build_ready_package(2).zip" -d extracted
 
-          PROJECT=$(find extracted -name settings.gradle.kts -print -quit)
-          test -n "$PROJECT"
-          PROJECT=$(dirname "$PROJECT")
+          echo "Checking SplashScreen theme references..."
+          grep -Rn "postSplashScreenTheme" extracted || true
 
-          APP_GRADLE="$PROJECT/app/build.gradle.kts"
-          test -f "$APP_GRADLE"
+          find extracted -type f -name '*.xml' -exec sed -i \
+            -e 's/android:attr\/postSplashScreenTheme/postSplashScreenTheme/g' \
+            -e 's/android:postSplashScreenTheme/postSplashScreenTheme/g' \
+            -e 's/android:attr\/postSplashScreenTheme/postSplashScreenTheme/g' {} +
 
-          if ! grep -q 'androidx.core:core-splashscreen' "$APP_GRADLE"; then
-            sed -i '/dependencies[[:space:]]*{/a\    implementation("androidx.core:core-splashscreen:1.0.1")' "$APP_GRADLE"
-          fi
+          echo "After correction:"
+          grep -Rn "postSplashScreenTheme" extracted || true
 
-          grep -Rn "postSplashScreenTheme" "$PROJECT" || true
 
       - name: Build debug APK
         run: |
