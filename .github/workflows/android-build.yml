@@ -42,6 +42,7 @@ jobs:
         run: |
           mkdir -p extracted
           unzip -o "qayes_android_build_ready_package(2).zip" -d extracted
+          find extracted -type f -name '*.xml' -exec sed -i 's/name="android:postSplashScreenTheme"/name="postSplashScreenTheme"/g' {} +
 
       - name: Build debug APK
         run: |
