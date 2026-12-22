@@ -42,15 +42,31 @@ jobs:
         run: |
           mkdir -p extracted
           unzip -o "qayes_android_build_ready_package(2).zip" -d extracted
-          find extracted -type f -name '*.xml' -exec sed -i 's/name="android:attr\/postSplashScreenTheme"/name="postSplashScreenTheme"/g; s/name="android:postSplashScreenTheme"/name="postSplashScreenTheme"/g' {} +
+
+          PROJECT=$(find extracted -name settings.gradle.kts -print -quit)
+          test -n "$PROJECT"
+          PROJECT=$(dirname "$PROJECT")
+
+          APP_GRADLE="$PROJECT/app/build.gradle.kts"
+          test -f "$APP_GRADLE"
+
+          if ! grep -q 'androidx.core:core-splashscreen' "$APP_GRADLE"; then
+            sed -i '/dependencies[[:space:]]*{/a\    implementation("androidx.core:core-splashscreen:1.0.1")' "$APP_GRADLE"
+          fi
+
+          grep -Rn "postSplashScreenTheme" "$PROJECT" || true
 
       - name: Build debug APK
         run: |
-          PROJECT=$(find extracted -name settings.gradle.kts -print -quit | xargs dirname)
+          PROJECT=$(find extracted -name settings.gradle.kts -print -quit)
           test -n "$PROJECT"
+          PROJECT=$(dirname "$PROJECT")
+
           gradle -p "$PROJECT" assembleDebug
+
           APK=$(find "$PROJECT" -path '*/build/outputs/apk/debug/app-debug.apk' -print -quit)
           test -n "$APK"
+
           mkdir -p artifacts
           cp "$APK" artifacts/app-debug.apk
 
