@@ -39,21 +39,20 @@ jobs:
         run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
 
       
+      
       - name: Extract Android project
         run: |
           mkdir -p extracted
           unzip -o "qayes_android_build_ready_package(2).zip" -d extracted
 
-          echo "Checking SplashScreen theme references..."
-          grep -Rn "postSplashScreenTheme" extracted || true
-
           find extracted -type f -name '*.xml' -exec sed -i \
-            -e 's/android:attr\/postSplashScreenTheme/postSplashScreenTheme/g' \
-            -e 's/android:postSplashScreenTheme/postSplashScreenTheme/g' \
-            -e 's/android:attr\/postSplashScreenTheme/postSplashScreenTheme/g' {} +
+            -e 's/name="attr\/postSplashScreenTheme"/name="postSplashScreenTheme"/g' \
+            -e 's/name="android:attr\/postSplashScreenTheme"/name="postSplashScreenTheme"/g' \
+            -e 's/name="android:postSplashScreenTheme"/name="postSplashScreenTheme"/g' {} +
 
-          echo "After correction:"
-          grep -Rn "postSplashScreenTheme" extracted || true
+          echo "Checking corrected resource:"
+          grep -Rn -C 2 "postSplashScreenTheme" extracted || true
+
 
 
       - name: Build debug APK
