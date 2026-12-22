@@ -45,13 +45,22 @@ jobs:
           mkdir -p extracted
           unzip -o "qayes_android_build_ready_package(2).zip" -d extracted
 
-          find extracted -type f -name '*.xml' -exec sed -i \
-            -e 's/name="attr\/postSplashScreenTheme"/name="postSplashScreenTheme"/g' \
-            -e 's/name="android:attr\/postSplashScreenTheme"/name="postSplashScreenTheme"/g' \
-            -e 's/name="android:postSplashScreenTheme"/name="postSplashScreenTheme"/g' {} +
+          echo "Searching SplashScreen references..."
+          grep -RIn "postSplashScreenTheme" extracted || true
 
-          echo "Checking corrected resource:"
-          grep -Rn -C 2 "postSplashScreenTheme" extracted || true
+          echo "Fixing incorrect attribute references..."
+          find extracted -type f -name '*.xml' -exec sed -i \
+            's/attr\/postSplashScreenTheme/postSplashScreenTheme/g' {} +
+
+          echo "Verifying correction..."
+          if grep -RIn "attr/postSplashScreenTheme" extracted; then
+            echo "ERROR: Incorrect reference still exists."
+            exit 1
+          fi
+
+          echo "SplashScreen reference check completed."
+
+      
 
 
 
