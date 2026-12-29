@@ -61,7 +61,28 @@ def init():
         defaults = {
             "shop_name": "Qayes Online Shop", "delivery_charge_bdt": "80",
             "card_enabled": "1", "bkash_enabled": "1",
-            "nagad_enabled": "1", "cod_enabled": "1"
+            "nagad_enabled": "1", "cod_enabled": "1",
+            "footer_about_bn": "বিশ্বস্ত পণ্য, সঠিক ওজন, ন্যায্য দাম। Qayes Online Shop-এ আপনাকে স্বাগতম।",
+            "footer_about_en": "Trusted products, accurate weight, fair prices. Welcome to Qayes Online Shop.",
+            "footer_contact_title_bn": "যোগাযোগ",
+            "footer_contact_title_en": "Contact Us",
+            "footer_phone": "",
+            "footer_email": "",
+            "footer_address_bn": "",
+            "footer_address_en": "",
+            "footer_links_title_bn": "গুরুত্বপূর্ণ লিংক",
+            "footer_links_title_en": "Quick Links",
+            "footer_link1_text_bn": "হোম",
+            "footer_link1_text_en": "Home",
+            "footer_link1_url": "/",
+            "footer_link2_text_bn": "আমার অর্ডার",
+            "footer_link2_text_en": "My Orders",
+            "footer_link2_url": "/my-orders",
+            "footer_link3_text_bn": "Facebook পেজ",
+            "footer_link3_text_en": "Facebook Page",
+            "footer_link3_url": "https://www.facebook.com/qayesonlineshop",
+            "footer_copyright_bn": "© Qayes Online Shop · আপনার আস্থাই আমাদের অঙ্গীকার",
+            "footer_copyright_en": "© Qayes Online Shop · Your trust is our promise"
         }
         for k, v in defaults.items():
             c.execute("""INSERT INTO settings(key,value) VALUES(%s,%s)
@@ -121,6 +142,24 @@ def home():
     banner_cta_en = html.escape(str(shop_settings.get("banner_cta_en") or "Order Now →"))
     logo_html = (f'<img class="brand-image" src="{logo_url}" alt="Qayes logo"><div class="brandname">Qayes<small>— Online Shop —</small></div>' if logo_url else '<span class="logo">Q</span><div class="brandname">Qayes<small>— Online Shop —</small></div>')
     banner_style = (f'style="background-image:linear-gradient(90deg,#001c4ad9,#0755a566),url(&quot;{banner_url}&quot;);background-size:cover;background-position:center"' if banner_url else "")
+    def ft(key, default=""):
+        return html.escape(str(shop_settings.get(key, default) or default), quote=True)
+    footer_html = f"""<footer class="site-footer">
+      <div class="footer-grid">
+        <section><h3>{ft('shop_name', 'Qayes Online Shop')}</h3><p data-bn="{ft('footer_about_bn', 'বিশ্বস্ত পণ্য, সঠিক ওজন, ন্যায্য দাম।')}" data-en="{ft('footer_about_en', 'Trusted products, accurate weight, fair prices.')}">{ft('footer_about_bn', 'বিশ্বস্ত পণ্য, সঠিক ওজন, ন্যায্য দাম।')}</p></section>
+        <section><h4 data-bn="{ft('footer_contact_title_bn', 'যোগাযোগ')}" data-en="{ft('footer_contact_title_en', 'Contact Us')}">{ft('footer_contact_title_bn', 'যোগাযোগ')}</h4>
+          {('<p>☎ ' + ft('footer_phone') + '</p>') if shop_settings.get('footer_phone') else ''}
+          {('<p>✉ ' + ft('footer_email') + '</p>') if shop_settings.get('footer_email') else ''}
+          <p data-bn="{ft('footer_address_bn')}" data-en="{ft('footer_address_en')}">{ft('footer_address_bn')}</p>
+        </section>
+        <section><h4 data-bn="{ft('footer_links_title_bn', 'গুরুত্বপূর্ণ লিংক')}" data-en="{ft('footer_links_title_en', 'Quick Links')}">{ft('footer_links_title_bn', 'গুরুত্বপূর্ণ লিংক')}</h4>
+          <a href="{ft('footer_link1_url', '/')}" data-bn="{ft('footer_link1_text_bn', 'হোম')}" data-en="{ft('footer_link1_text_en', 'Home')}">{ft('footer_link1_text_bn', 'হোম')}</a>
+          <a href="{ft('footer_link2_url', '/my-orders')}" data-bn="{ft('footer_link2_text_bn', 'আমার অর্ডার')}" data-en="{ft('footer_link2_text_en', 'My Orders')}">{ft('footer_link2_text_bn', 'আমার অর্ডার')}</a>
+          <a href="{ft('footer_link3_url', 'https://www.facebook.com/qayesonlineshop')}" target="_blank" rel="noopener noreferrer" data-bn="{ft('footer_link3_text_bn', 'Facebook পেজ')}" data-en="{ft('footer_link3_text_en', 'Facebook Page')}">{ft('footer_link3_text_bn', 'Facebook পেজ')}</a>
+        </section>
+      </div>
+      <div class="footer-copy" data-bn="{ft('footer_copyright_bn', '© Qayes Online Shop · আপনার আস্থাই আমাদের অঙ্গীকার')}" data-en="{ft('footer_copyright_en', '© Qayes Online Shop · Your trust is our promise')}">{ft('footer_copyright_bn', '© Qayes Online Shop · আপনার আস্থাই আমাদের অঙ্গীকার')}</div>
+    </footer>"""
     page = """<!doctype html><html lang="bn"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Qayes Online Shop</title>
@@ -146,7 +185,7 @@ def home():
 .buy{display:block;text-align:center;text-decoration:none;color:#fff;font-weight:bold;padding:12px 7px;border-radius:25px;background:linear-gradient(100deg,#0756a8,#087be1,#ff9a00);font-size:14px}
 .empty{grid-column:1/-1;text-align:center;background:white;border-radius:15px;padding:35px;color:#68758a}
 .bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -4px 18px #17345b17;display:flex;justify-content:space-around;padding:9px 3px calc(8px + env(safe-area-inset-bottom));z-index:5}.bottom a{text-decoration:none;color:#09275b;text-align:center;font-weight:bold;font-size:12px;flex:1}.bottom b{display:block;font-size:25px;color:#075ec3;margin-bottom:2px}
-footer{text-align:center;color:#8793a6;font-size:11px;padding:25px}
+.site-footer{background:#061d45;color:#dce8fb;padding:30px 22px 22px;margin-top:28px;border-radius:18px 18px 0 0;font-size:13px}.footer-grid{max-width:1180px;margin:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;text-align:left}.site-footer h3,.site-footer h4{color:#fff;margin:0 0 12px}.site-footer p{line-height:1.7;margin:6px 0;overflow-wrap:anywhere}.site-footer a{display:block;color:#dce8fb;text-decoration:none;margin:9px 0}.site-footer a:hover{color:#ffc928}.footer-copy{text-align:center;border-top:1px solid #ffffff2b;margin:22px auto 0;padding-top:16px;color:#b8c8df;font-size:12px}@media(max-width:650px){.footer-grid{grid-template-columns:1fr;gap:16px}.site-footer{padding:24px 18px}}
 @media(min-width:700px){.products{grid-template-columns:repeat(2,minmax(0,1fr))}.banner{min-height:270px}.cats{padding:16px 0 22px}.cat .ico{width:78px;height:78px}.wrap{max-width:1240px}.card{padding:12px}.pic{height:clamp(240px,26vw,330px);min-height:240px}.card h3{font-size:18px}.price{font-size:25px}}
 @media(max-width:420px){.top{padding:9px 10px}.toprow{min-height:62px}.brand-image{width:43px;height:43px}.brandname{font-size:25px}.brandname small{font-size:10px}.actions{gap:7px;font-size:19px}.menu{font-size:23px}.cat{flex-basis:72px;min-width:72px;font-size:10px}.cat .ico{width:57px;height:57px;font-size:29px}.banner{min-height:180px;padding:17px}.btxt h2{font-size:27px}.spices{font-size:55px}}
 
@@ -204,7 +243,7 @@ footer{text-align:center;color:#8793a6;font-size:11px;padding:25px}
 <section class="banner" __BANNER_STYLE__><div class="btxt"><div class="eyebrow">QAYES ONLINE SHOP</div><h2 data-bn="__BANNER_TITLE_BN__" data-en="__BANNER_TITLE_EN__">__BANNER_TITLE_BN__</h2><p data-bn="__BANNER_TEXT_BN__" data-en="__BANNER_TEXT_EN__">__BANNER_TEXT_BN__</p><a class="cta" href="#products" data-bn="__BANNER_CTA_BN__" data-en="__BANNER_CTA_EN__">__BANNER_CTA_BN__</a></div><div class="spices">🥣🌶️</div></section>
 <div class="heading" id="products"><h2 id="productHeading">🔥 সব পণ্য</h2><a href="#products" onclick="selectCategory(document.querySelector('#categoryFilters [data-category=\"সব\"]'))" data-bn="সব দেখুন →" data-en="View All →">সব দেখুন →</a></div>
 <div class="products" id="productsGrid"><div class="empty">পণ্য লোড হচ্ছে...</div></div></main>
-<footer data-bn="© Qayes Online Shop · আপনার আস্থাই আমাদের অঙ্গীকার" data-en="© Qayes Online Shop · Your trust is our promise">© Qayes Online Shop · আপনার আস্থাই আমাদের অঙ্গীকার<br><a href="https://www.facebook.com/qayesonlineshop" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;color:inherit;text-decoration:none;font-weight:600"><span aria-hidden="true">📘</span><span data-bn="আমাদের Facebook পেজ" data-en="Our Facebook Page">আমাদের Facebook পেজ</span></a></footer>
+<!--FOOTER_HTML-->
 <nav class="bottom"><a href="/"><b>⌂</b><span data-bn="হোম" data-en="Home">হোম</span></a><a href="#products"><b>▦</b><span data-bn="ক্যাটাগরি" data-en="Categories">ক্যাটাগরি</span></a><a href="#products"><b>◇</b><span data-bn="অফার" data-en="Offers">অফার</span></a><a href="/my-orders"><b>▤</b><span data-bn="আমার অর্ডার" data-en="My Orders">আমার অর্ডার</span></a><a href="/my-orders"><b>♙</b><span data-bn="প্রোফাইল" data-en="Profile">প্রোফাইল</span></a></nav>
 <script>
 let items=[];let activeCategory="সব";
@@ -220,6 +259,7 @@ document.getElementById('langToggle').addEventListener('click',()=>applyLang(cur
 applyLang(currentLang());loadProducts();
 </script></body></html>"""
     return (page.replace("__BRAND_LOGO__", logo_html).replace("__BANNER_STYLE__", banner_style)
+            .replace("<!--FOOTER_HTML-->", footer_html)
             .replace("__BANNER_TITLE_BN__", banner_title_bn).replace("__BANNER_TITLE_EN__", banner_title_en)
             .replace("__BANNER_TEXT_BN__", banner_text_bn).replace("__BANNER_TEXT_EN__", banner_text_en)
             .replace("__BANNER_CTA_BN__", banner_cta_bn).replace("__BANNER_CTA_EN__", banner_cta_en))
@@ -416,6 +456,27 @@ def admin():
                     "banner_text_en": request.form.get("banner_text_en", "").strip(),
                     "banner_cta_bn": request.form.get("banner_cta_bn", "").strip(),
                     "banner_cta_en": request.form.get("banner_cta_en", "").strip(),
+                    "footer_about_bn": request.form.get("footer_about_bn", "").strip(),
+                    "footer_about_en": request.form.get("footer_about_en", "").strip(),
+                    "footer_contact_title_bn": request.form.get("footer_contact_title_bn", "").strip(),
+                    "footer_contact_title_en": request.form.get("footer_contact_title_en", "").strip(),
+                    "footer_phone": request.form.get("footer_phone", "").strip(),
+                    "footer_email": request.form.get("footer_email", "").strip(),
+                    "footer_address_bn": request.form.get("footer_address_bn", "").strip(),
+                    "footer_address_en": request.form.get("footer_address_en", "").strip(),
+                    "footer_links_title_bn": request.form.get("footer_links_title_bn", "").strip(),
+                    "footer_links_title_en": request.form.get("footer_links_title_en", "").strip(),
+                    "footer_link1_text_bn": request.form.get("footer_link1_text_bn", "").strip(),
+                    "footer_link1_text_en": request.form.get("footer_link1_text_en", "").strip(),
+                    "footer_link1_url": request.form.get("footer_link1_url", "").strip(),
+                    "footer_link2_text_bn": request.form.get("footer_link2_text_bn", "").strip(),
+                    "footer_link2_text_en": request.form.get("footer_link2_text_en", "").strip(),
+                    "footer_link2_url": request.form.get("footer_link2_url", "").strip(),
+                    "footer_link3_text_bn": request.form.get("footer_link3_text_bn", "").strip(),
+                    "footer_link3_text_en": request.form.get("footer_link3_text_en", "").strip(),
+                    "footer_link3_url": request.form.get("footer_link3_url", "").strip(),
+                    "footer_copyright_bn": request.form.get("footer_copyright_bn", "").strip(),
+                    "footer_copyright_en": request.form.get("footer_copyright_en", "").strip(),
                     "card_enabled": "1" if request.form.get("card_enabled") else "0",
                     "bkash_enabled": "1" if request.form.get("bkash_enabled") else "0",
                     "nagad_enabled": "1" if request.form.get("nagad_enabled") else "0",
@@ -515,6 +576,26 @@ button{background:linear-gradient(100deg,#0756a8,#087be1 75%,#ff9800);color:whit
 <label>English Description</label><input name="banner_text_en" value="{{s.get('banner_text_en','Trusted products, accurate weight, fair prices')}}">
 <label>বাংলা বাটনের লেখা</label><input name="banner_cta_bn" value="{{s.get('banner_cta_bn','এখনই অর্ডার করুন →')}}">
 <label>English Button Text</label><input name="banner_cta_en" value="{{s.get('banner_cta_en','Order Now →')}}">
+<hr><h4>Footer Settings / ওয়েবসাইটের নিচের অংশের লেখা</h4>
+<label>বাংলা পরিচিতি</label><textarea name="footer_about_bn" rows="3">{{s.get('footer_about_bn','বিশ্বস্ত পণ্য, সঠিক ওজন, ন্যায্য দাম। Qayes Online Shop-এ আপনাকে স্বাগতম।')}}</textarea>
+<label>English About Text</label><textarea name="footer_about_en" rows="3">{{s.get('footer_about_en','Trusted products, accurate weight, fair prices. Welcome to Qayes Online Shop.')}}</textarea>
+<div class="grid">
+<div><label>যোগাযোগ শিরোনাম (বাংলা)</label><input name="footer_contact_title_bn" value="{{s.get('footer_contact_title_bn','যোগাযোগ')}}"></div>
+<div><label>Contact Title (English)</label><input name="footer_contact_title_en" value="{{s.get('footer_contact_title_en','Contact Us')}}"></div>
+<div><label>ফোন নম্বর</label><input name="footer_phone" value="{{s.get('footer_phone','')}}"></div>
+<div><label>Email</label><input name="footer_email" value="{{s.get('footer_email','')}}"></div>
+</div>
+<label>ঠিকানা (বাংলা)</label><textarea name="footer_address_bn" rows="2">{{s.get('footer_address_bn','')}}</textarea>
+<label>Address (English)</label><textarea name="footer_address_en" rows="2">{{s.get('footer_address_en','')}}</textarea>
+<div class="grid">
+<div><label>লিংক শিরোনাম (বাংলা)</label><input name="footer_links_title_bn" value="{{s.get('footer_links_title_bn','গুরুত্বপূর্ণ লিংক')}}"></div>
+<div><label>Links Title (English)</label><input name="footer_links_title_en" value="{{s.get('footer_links_title_en','Quick Links')}}"></div>
+</div>
+<h4>Footer Link 1</h4><div class="grid"><div><label>বাংলা লেখা</label><input name="footer_link1_text_bn" value="{{s.get('footer_link1_text_bn','হোম')}}"></div><div><label>English Text</label><input name="footer_link1_text_en" value="{{s.get('footer_link1_text_en','Home')}}"></div></div><label>লিংক URL</label><input name="footer_link1_url" value="{{s.get('footer_link1_url','/')}}">
+<h4>Footer Link 2</h4><div class="grid"><div><label>বাংলা লেখা</label><input name="footer_link2_text_bn" value="{{s.get('footer_link2_text_bn','আমার অর্ডার')}}"></div><div><label>English Text</label><input name="footer_link2_text_en" value="{{s.get('footer_link2_text_en','My Orders')}}"></div></div><label>লিংক URL</label><input name="footer_link2_url" value="{{s.get('footer_link2_url','/my-orders')}}">
+<h4>Footer Link 3 / Facebook</h4><div class="grid"><div><label>বাংলা লেখা</label><input name="footer_link3_text_bn" value="{{s.get('footer_link3_text_bn','Facebook পেজ')}}"></div><div><label>English Text</label><input name="footer_link3_text_en" value="{{s.get('footer_link3_text_en','Facebook Page')}}"></div></div><label>লিংক URL</label><input name="footer_link3_url" value="{{s.get('footer_link3_url','https://www.facebook.com/qayesonlineshop')}}">
+<label>কপিরাইট লেখা (বাংলা)</label><input name="footer_copyright_bn" value="{{s.get('footer_copyright_bn','© Qayes Online Shop · আপনার আস্থাই আমাদের অঙ্গীকার')}}">
+<label>Copyright Text (English)</label><input name="footer_copyright_en" value="{{s.get('footer_copyright_en','© Qayes Online Shop · Your trust is our promise')}}">
 <div class="grid">
 <label class="check"><input type="checkbox" name="card_enabled" {% if s.get('card_enabled','1')=='1' %}checked{% endif %}> Card</label>
 <label class="check"><input type="checkbox" name="bkash_enabled" {% if s.get('bkash_enabled','1')=='1' %}checked{% endif %}> bKash</label>
