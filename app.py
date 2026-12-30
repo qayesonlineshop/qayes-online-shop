@@ -1,5 +1,6 @@
 import os
 import html
+import re
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
@@ -64,29 +65,34 @@ def init():
             "nagad_enabled": "1", "cod_enabled": "1",
             "footer_about_bn": "বিশ্বস্ত পণ্য, সঠিক ওজন, ন্যায্য দাম। Qayes Online Shop-এ আপনাকে স্বাগতম।",
             "footer_about_en": "Trusted products, accurate weight, fair prices. Welcome to Qayes Online Shop.",
-            "footer_contact_title_bn": "যোগাযোগ",
+            "footer_slogan_bn": "কোয়ালিটি পণ্য, সঠিক ওজন, ন্যায্য দাম",
+            "footer_slogan_en": "Quality products, accurate weight, fair prices",
+            "footer_contact_title_bn": "যোগাযোগ করুন",
             "footer_contact_title_en": "Contact Us",
             "footer_phone": "",
             "footer_email": "",
             "footer_address_bn": "",
             "footer_address_en": "",
             "footer_links_title_bn": "গুরুত্বপূর্ণ লিংক",
-            "footer_links_title_en": "Quick Links",
-            "footer_link1_text_bn": "হোম",
-            "footer_link1_text_en": "Home",
-            "footer_link1_url": "/",
-            "footer_link2_text_bn": "আমার অর্ডার",
-            "footer_link2_text_en": "My Orders",
-            "footer_link2_url": "/my-orders",
-            "footer_link3_text_bn": "Facebook পেজ",
-            "footer_link3_text_en": "Facebook Page",
-            "footer_link3_url": "https://www.facebook.com/qayesonlineshop",
+            "footer_links_title_en": "Important Links",
+            "footer_facebook_text_bn": "Facebook পেজ",
+            "footer_facebook_text_en": "Facebook Page",
+            "footer_facebook_url": "https://www.facebook.com/qayesonlineshop",
+            "footer_youtube_text_bn": "YouTube চ্যানেল",
+            "footer_youtube_text_en": "YouTube Channel",
+            "footer_youtube_url": "",
             "footer_copyright_bn": "© Qayes Online Shop · আপনার আস্থাই আমাদের অঙ্গীকার",
-            "footer_copyright_en": "© Qayes Online Shop · Your trust is our promise"
+            "footer_copyright_en": "© Qayes Online Shop · Your trust is our promise",
+            "bottom_nav_enabled": "1",
+            "bottom_nav1_show": "1", "bottom_nav1_icon": "⌂", "bottom_nav1_bn": "হোম", "bottom_nav1_en": "Home", "bottom_nav1_url": "/",
+            "bottom_nav2_show": "1", "bottom_nav2_icon": "▦", "bottom_nav2_bn": "ক্যাটাগরি", "bottom_nav2_en": "Categories", "bottom_nav2_url": "/#categoryFilters",
+            "bottom_nav3_show": "1", "bottom_nav3_icon": "🛒", "bottom_nav3_bn": "কার্ট", "bottom_nav3_en": "Cart", "bottom_nav3_url": "/cart",
+            "bottom_nav4_show": "1", "bottom_nav4_icon": "♙", "bottom_nav4_bn": "আমার অ্যাকাউন্ট", "bottom_nav4_en": "My Account", "bottom_nav4_url": "/my-orders"
         }
         for k, v in defaults.items():
             c.execute("""INSERT INTO settings(key,value) VALUES(%s,%s)
                          ON CONFLICT(key) DO NOTHING""", (k, v))
+
 
 
 def settings():
@@ -134,32 +140,55 @@ def home():
     shop_settings = settings()
     logo_url = html.escape(str(shop_settings.get("logo_url", "")), quote=True)
     banner_url = html.escape(str(shop_settings.get("banner_url", "")), quote=True)
-    banner_title_bn = html.escape(str(shop_settings.get("banner_title_bn") or "১০০% খাঁটি,\\nমায়ের হাতের রান্নার মসলা")).replace("\\n", "<br>")
+    banner_title_bn = html.escape(str(shop_settings.get("banner_title_bn") or "মায়ের হাতের রান্নার মসলা\\n১০০% খাঁটি")).replace("\\n", "<br>")
     banner_title_en = html.escape(str(shop_settings.get("banner_title_en") or "100% Pure,\\nHomemade Cooking Spices")).replace("\\n", "<br>")
-    banner_text_bn = html.escape(str(shop_settings.get("banner_text_bn") or "বিশ্বস্ত পণ্য, সঠিক ওজন, ন্যায্য দাম"))
+    banner_text_bn = html.escape(str(shop_settings.get("banner_text_bn") or "Qayes Online Shop · স্বাদে ও গুণে সেরা"))
     banner_text_en = html.escape(str(shop_settings.get("banner_text_en") or "Trusted products, accurate weight, fair prices"))
     banner_cta_bn = html.escape(str(shop_settings.get("banner_cta_bn") or "এখনই অর্ডার করুন →"))
     banner_cta_en = html.escape(str(shop_settings.get("banner_cta_en") or "Order Now →"))
-    logo_html = (f'<img class="brand-image" src="{logo_url}" alt="Qayes logo"><div class="brandname">Qayes<small>— Online Shop —</small></div>' if logo_url else '<span class="logo">Q</span><div class="brandname">Qayes<small>— Online Shop —</small></div>')
+    header_logo = logo_url or "/static/qayes-logo.png"
+    logo_html = f'<img class="brand-image" src="{html.escape(header_logo, quote=True)}" alt="Qayes Online Shop logo">' 
     banner_style = (f'style="background-image:linear-gradient(90deg,#001c4ad9,#0755a566),url(&quot;{banner_url}&quot;);background-size:cover;background-position:center"' if banner_url else "")
     def ft(key, default=""):
         return html.escape(str(shop_settings.get(key, default) or default), quote=True)
-    footer_html = f"""<footer class="site-footer">
-      <div class="footer-grid">
-        <section><h3>{ft('shop_name', 'Qayes Online Shop')}</h3><p data-bn="{ft('footer_about_bn', 'বিশ্বস্ত পণ্য, সঠিক ওজন, ন্যায্য দাম।')}" data-en="{ft('footer_about_en', 'Trusted products, accurate weight, fair prices.')}">{ft('footer_about_bn', 'বিশ্বস্ত পণ্য, সঠিক ওজন, ন্যায্য দাম।')}</p></section>
-        <section><h4 data-bn="{ft('footer_contact_title_bn', 'যোগাযোগ')}" data-en="{ft('footer_contact_title_en', 'Contact Us')}">{ft('footer_contact_title_bn', 'যোগাযোগ')}</h4>
-          {('<p>☎ ' + ft('footer_phone') + '</p>') if shop_settings.get('footer_phone') else ''}
-          {('<p>✉ ' + ft('footer_email') + '</p>') if shop_settings.get('footer_email') else ''}
-          <p data-bn="{ft('footer_address_bn')}" data-en="{ft('footer_address_en')}">{ft('footer_address_bn')}</p>
+    footer_logo = ft("logo_url") or "/static/qayes-logo.png"
+    phone_raw = str(shop_settings.get("footer_phone", "") or "")
+    email_raw = str(shop_settings.get("footer_email", "") or "")
+    phone_href = re.sub(r"[^0-9+]", "", phone_raw)
+    footer_html = f"""<footer class="site-footer" id="siteFooter"><div class="footer-frame">
+      <div class="footer-main">
+        <section class="footer-brand-panel">
+          <img class="footer-logo" src="{html.escape(footer_logo, quote=True)}" alt="Qayes Online Shop logo">
+          <div class="footer-slogan">{ft('footer_slogan_bn', 'কোয়ালিটি পণ্য, সঠিক ওজন, ন্যায্য দাম')}</div>
+          <h3 class="footer-about-title">দোকানের পরিচিতি</h3>
+          <p class="footer-about" data-bn="{ft('footer_about_bn')}" data-en="{ft('footer_about_en')}">{ft('footer_about_bn')}</p>
+          <p class="footer-about-en" data-bn="{ft('footer_about_en')}" data-en="{ft('footer_about_en')}">{ft('footer_about_en')}</p>
         </section>
-        <section><h4 data-bn="{ft('footer_links_title_bn', 'গুরুত্বপূর্ণ লিংক')}" data-en="{ft('footer_links_title_en', 'Quick Links')}">{ft('footer_links_title_bn', 'গুরুত্বপূর্ণ লিংক')}</h4>
-          <a href="{ft('footer_link1_url', '/')}" data-bn="{ft('footer_link1_text_bn', 'হোম')}" data-en="{ft('footer_link1_text_en', 'Home')}">{ft('footer_link1_text_bn', 'হোম')}</a>
-          <a href="{ft('footer_link2_url', '/my-orders')}" data-bn="{ft('footer_link2_text_bn', 'আমার অর্ডার')}" data-en="{ft('footer_link2_text_en', 'My Orders')}">{ft('footer_link2_text_bn', 'আমার অর্ডার')}</a>
-          <a href="{ft('footer_link3_url', 'https://www.facebook.com/qayesonlineshop')}" target="_blank" rel="noopener noreferrer" data-bn="{ft('footer_link3_text_bn', 'Facebook পেজ')}" data-en="{ft('footer_link3_text_en', 'Facebook Page')}">{ft('footer_link3_text_bn', 'Facebook পেজ')}</a>
+        <section class="footer-contact-panel">
+          <h3 class="footer-pill">☎ &nbsp; <span data-bn="{ft('footer_contact_title_bn', 'যোগাযোগ করুন')}" data-en="{ft('footer_contact_title_en', 'Contact Us')}">{ft('footer_contact_title_bn', 'যোগাযোগ করুন')}</span></h3>
+          <div class="contact-row"><span class="contact-icon phone-icon">☎</span><div><b>ফোন নম্বর:</b><a href="tel:{html.escape(phone_href, quote=True)}">{ft('footer_phone')}</a></div></div>
+          <div class="contact-row"><span class="contact-icon email-icon">✉</span><div><b>ইমেইল:</b><a href="mailto:{html.escape(email_raw, quote=True)}">{ft('footer_email')}</a></div></div>
+          <div class="contact-row"><span class="contact-icon address-icon">●</span><div><b>ঠিকানা:</b><p data-bn="{ft('footer_address_bn')}" data-en="{ft('footer_address_en')}">{ft('footer_address_bn')}</p></div></div>
+        </section>
+        <section class="footer-social-panel">
+          <h3 class="footer-pill">★ &nbsp; <span data-bn="{ft('footer_links_title_bn', 'গুরুত্বপূর্ণ লিংক')}" data-en="{ft('footer_links_title_en', 'Important Links')}">{ft('footer_links_title_bn', 'গুরুত্বপূর্ণ লিংক')}</span></h3>
+          <div class="social-links">
+            <a href="{ft('footer_facebook_url', 'https://www.facebook.com/qayesonlineshop')}" target="_blank" rel="noopener noreferrer"><span class="social-icon facebook-icon">f</span><span data-bn="{ft('footer_facebook_text_bn', 'Facebook পেজ')}" data-en="{ft('footer_facebook_text_en', 'Facebook Page')}">{ft('footer_facebook_text_bn', 'Facebook পেজ')}</span></a>
+            <a href="{ft('footer_youtube_url')}" target="_blank" rel="noopener noreferrer" class="youtube-link"><span class="social-icon youtube-icon">▶</span><span data-bn="{ft('footer_youtube_text_bn', 'YouTube চ্যানেল')}" data-en="{ft('footer_youtube_text_en', 'YouTube Channel')}">{ft('footer_youtube_text_bn', 'YouTube চ্যানেল')}</span></a>
+          </div>
         </section>
       </div>
       <div class="footer-copy" data-bn="{ft('footer_copyright_bn', '© Qayes Online Shop · আপনার আস্থাই আমাদের অঙ্গীকার')}" data-en="{ft('footer_copyright_en', '© Qayes Online Shop · Your trust is our promise')}">{ft('footer_copyright_bn', '© Qayes Online Shop · আপনার আস্থাই আমাদের অঙ্গীকার')}</div>
-    </footer>"""
+    </div></footer>"""
+    nav_items = []
+    for i in range(1, 5):
+        if shop_settings.get(f"bottom_nav{i}_show", "1") == "1":
+            icon = ft(f"bottom_nav{i}_icon", ["⌂", "▦", "🛒", "♙"][i-1])
+            label_bn = ft(f"bottom_nav{i}_bn", ["হোম", "ক্যাটাগরি", "কার্ট", "আমার অ্যাকাউন্ট"][i-1])
+            label_en = ft(f"bottom_nav{i}_en", ["Home", "Categories", "Cart", "My Account"][i-1])
+            href = ft(f"bottom_nav{i}_url", ["/", "/#categoryFilters", "/cart", "/my-orders"][i-1])
+            nav_items.append(f'<a href="{href}"><b>{icon}</b><span data-bn="{label_bn}" data-en="{label_en}">{label_bn}</span></a>')
+    bottom_nav_html = (f'<nav class="bottom">{"".join(nav_items)}</nav>' if shop_settings.get("bottom_nav_enabled", "1") == "1" and nav_items else "")
     page = """<!doctype html><html lang="bn"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Qayes Online Shop</title>
@@ -184,8 +213,8 @@ def home():
 .product-detail-link{display:block;color:inherit;text-decoration:none}.product-detail-link:focus-visible{outline:2px solid #0877d8;border-radius:12px}.card h3{font-size:15px;margin:10px 5px 6px;min-height:34px}.description{font-size:12px;line-height:1.55;color:#64748b;margin:0 5px 9px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.meta{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:0 5px 8px}.price{font-size:22px;color:#f16b13;font-weight:900}.unit{font-size:11px;color:#69758a}.stock{font-size:11px;background:#e2f9e9;color:#087b31;border-radius:20px;padding:5px 8px;white-space:nowrap}
 .buy{display:block;text-align:center;text-decoration:none;color:#fff;font-weight:bold;padding:12px 7px;border-radius:25px;background:linear-gradient(100deg,#0756a8,#087be1,#ff9a00);font-size:14px}
 .empty{grid-column:1/-1;text-align:center;background:white;border-radius:15px;padding:35px;color:#68758a}
-.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -4px 18px #17345b17;display:flex;justify-content:space-around;padding:9px 3px calc(8px + env(safe-area-inset-bottom));z-index:5}.bottom a{text-decoration:none;color:#09275b;text-align:center;font-weight:bold;font-size:12px;flex:1}.bottom b{display:block;font-size:25px;color:#075ec3;margin-bottom:2px}
-.site-footer{background:#061d45;color:#dce8fb;padding:30px 22px 22px;margin-top:28px;border-radius:18px 18px 0 0;font-size:13px}.footer-grid{max-width:1180px;margin:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;text-align:left}.site-footer h3,.site-footer h4{color:#fff;margin:0 0 12px}.site-footer p{line-height:1.7;margin:6px 0;overflow-wrap:anywhere}.site-footer a{display:block;color:#dce8fb;text-decoration:none;margin:9px 0}.site-footer a:hover{color:#ffc928}.footer-copy{text-align:center;border-top:1px solid #ffffff2b;margin:22px auto 0;padding-top:16px;color:#b8c8df;font-size:12px}@media(max-width:650px){.footer-grid{grid-template-columns:1fr;gap:16px}.site-footer{padding:24px 18px}}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;box-shadow:0 -4px 18px #17345b24;display:flex;justify-content:space-around;align-items:center;padding:9px 3px calc(8px + env(safe-area-inset-bottom));z-index:50;border-top:1px solid #dce7f7}.bottom a{text-decoration:none;color:#64748b;text-align:center;font-weight:bold;font-size:clamp(12px,2.5vw,18px);flex:1;min-width:0}.bottom a:first-child{color:#075ec3}.bottom b{display:block;font-size:clamp(25px,5vw,38px);line-height:1.1;color:inherit;margin-bottom:3px}
+.site-footer{background:linear-gradient(135deg,#031638,#061d45 65%,#00112f);color:#f2f6ff;padding:7px;margin-top:28px;border:3px solid #087be9;border-radius:28px;box-shadow:inset 0 0 0 2px #25baff,0 0 16px #087be955;font-size:15px}.footer-frame{border:1px solid #1b9cff;border-radius:22px;overflow:hidden}.footer-main{display:grid;grid-template-columns:minmax(0,43%) minmax(0,57%);gap:0;padding:24px 20px 18px}.footer-brand-panel{padding:4px 22px 8px 8px;text-align:center;border-right:2px solid #8fc9ff}.footer-logo{width:min(100%,300px);height:190px;object-fit:contain;display:block;margin:0 auto 8px;background:transparent}.footer-slogan{display:inline-block;background:linear-gradient(90deg,#ffcf00,#ff9b00);color:#061b40;font-size:clamp(14px,2vw,22px);font-weight:900;border-radius:28px;padding:8px 12px;margin:0 auto 12px}.footer-about-title{font-size:clamp(20px,2.5vw,30px);margin:6px 0 10px;color:#fff}.footer-about{font-size:clamp(16px,2vw,22px);font-weight:700;line-height:1.45;margin:8px 0}.footer-about-en{font-size:clamp(14px,1.8vw,20px);font-style:italic;line-height:1.45;margin:8px 0}.footer-contact-panel{padding:0 10px 0 28px}.footer-pill{display:flex;justify-content:center;align-items:center;gap:8px;color:#fff;background:linear-gradient(100deg,#0755b8,#087be9,#03458f);border:2px solid #087be9;border-radius:40px;padding:7px 16px;font-size:clamp(20px,2.8vw,34px);margin:0 auto 14px;max-width:560px;text-align:center}.contact-row{display:flex;align-items:center;gap:16px;margin:13px 0 17px;font-size:clamp(15px,2vw,24px);min-width:0}.contact-icon{width:70px;height:70px;flex:0 0 70px;border-radius:50%;display:grid;place-items:center;color:white;font-size:34px}.phone-icon{background:#08bf32}.email-icon{background:#078be8}.address-icon{background:#e91d3c}.contact-row b{display:block;color:#ffdf31;font-size:1.05em}.contact-row a,.contact-row p{display:block;color:#fff;text-decoration:none;margin:2px 0;overflow-wrap:anywhere}.footer-links-block{border-top:2px solid #168de8;padding-top:14px;margin-top:10px}.social-links{display:flex;justify-content:space-around;gap:12px;flex-wrap:wrap}.social-links a{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:800;font-size:clamp(14px,1.9vw,22px)}.social-icon{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:34px;font-weight:900}.facebook-icon{background:#0867e9}.youtube-icon{background:#ed171f;border-radius:13px;font-size:23px}.footer-copy{text-align:center;border-top:2px solid #087be9;padding:13px 8px;color:#fff;font-size:clamp(13px,1.8vw,20px);font-weight:700;background:#031638}@media(max-width:700px){.footer-main{grid-template-columns:1fr;padding:15px 10px 12px}.footer-brand-panel{border-right:0;border-bottom:2px solid #8fc9ff;padding:4px 5px 18px}.footer-logo{height:170px;width:min(100%,260px)}.footer-contact-panel{padding:17px 4px 4px}.contact-icon{width:55px;height:55px;flex-basis:55px;font-size:27px}.contact-row{gap:12px}.footer-pill{margin-bottom:12px}.social-links{justify-content:center}.site-footer{border-radius:20px;padding:5px}.wrap{padding-bottom:105px}}
 @media(min-width:700px){.products{grid-template-columns:repeat(2,minmax(0,1fr))}.banner{min-height:270px}.cats{padding:16px 0 22px}.cat .ico{width:78px;height:78px}.wrap{max-width:1240px}.card{padding:12px}.pic{height:clamp(240px,26vw,330px);min-height:240px}.card h3{font-size:18px}.price{font-size:25px}}
 @media(max-width:420px){.top{padding:9px 10px}.toprow{min-height:62px}.brand-image{width:43px;height:43px}.brandname{font-size:25px}.brandname small{font-size:10px}.actions{gap:7px;font-size:19px}.menu{font-size:23px}.cat{flex-basis:72px;min-width:72px;font-size:10px}.cat .ico{width:57px;height:57px;font-size:29px}.banner{min-height:180px;padding:17px}.btxt h2{font-size:27px}.spices{font-size:55px}}
 
@@ -222,11 +251,25 @@ def home():
   .pic{height:220px;min-height:220px}
 }
 
+
+/* Approved Qayes homepage demo layout */
+body{background:#f5f8ff;color:#09224e;font-family:Arial,'Noto Sans Bengali',sans-serif}
+.welcome-bar{height:40px;background:linear-gradient(90deg,#063fba,#00183f);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 max(18px,calc((100% - 1440px)/2));font-weight:700;font-size:14px}.welcome-actions{display:flex;align-items:center;gap:10px}.welcome-actions button{background:#075fe5;border:1px solid #70aaff;color:white;border-radius:18px;padding:5px 14px;font-weight:800;cursor:pointer}.welcome-actions a{color:white;text-decoration:none;margin-left:8px}
+.shop-header{max-width:1440px;margin:auto;min-height:88px;padding:8px 20px;display:grid;grid-template-columns:230px minmax(260px,1fr) 100px;align-items:center;gap:26px;background:#fff}.brand{display:flex;align-items:center;justify-content:flex-start;min-width:0}.brand-image{width:210px;height:78px;max-width:100%;object-fit:contain;border-radius:0;background:transparent}.search{position:relative;margin:0 auto;width:100%;max-width:650px}.search input{width:100%;border:2px solid #d7e3f5;border-radius:15px;padding:12px 62px 12px 18px;font-size:17px;box-shadow:0 2px 5px #09224e0b}.search:before{display:none}.search-button{position:absolute;right:0;top:0;height:100%;width:58px;display:grid;place-items:center;background:#0865e9;color:#fff;border-radius:0 13px 13px 0;font-size:28px;font-weight:bold}.header-cart{justify-self:end;color:#0b2856;text-decoration:none;font-size:27px;font-weight:900;text-align:center}.header-cart small{display:block;font-size:13px}
+.main-nav{max-width:1440px;margin:0 auto;background:linear-gradient(90deg,#0874ff,#0346b4);border-radius:13px;color:#fff;min-height:50px;display:flex;align-items:center;justify-content:space-around;box-shadow:0 3px 8px #0a4a9a2b}.main-nav a{color:#fff;text-decoration:none;font-weight:900;font-size:18px;padding:12px 18px}.main-nav .all-categories{margin-right:auto;background:#0756d2;border-radius:12px 0 0 12px;min-width:220px}
+.wrap{max-width:1440px;padding:10px 12px 105px}.home-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:12px;align-items:start}.category-panel{background:#fff;border:1px solid #d5e1f3;border-radius:13px;overflow:hidden;box-shadow:0 2px 8px #0c32601a}.category-panel>h3{margin:0;background:linear-gradient(90deg,#0874ff,#0349bd);color:#fff;text-align:center;padding:10px;font-size:19px}.cats{display:flex;flex-direction:column;gap:0;padding:4px 0;overflow:visible}.cat{display:flex;align-items:center;gap:10px;flex:0 0 auto;width:100%;min-width:0;text-align:left;padding:5px 12px;font-size:15px;border-bottom:1px solid #f0f4fa;color:#102d5a}.cat .ico{width:30px;height:30px;flex:0 0 30px;margin:0;border-radius:7px;font-size:20px;box-shadow:none;background:#f1f6ff}.cat.active .ico{outline:0;background:#dbeaff}.cat:after{content:'›';margin-left:auto;color:#8ca3c3;font-size:23px}.cat.active{color:#075ed4}.main-content{min-width:0}
+.banner{min-height:300px;border-radius:13px;padding:24px 30px;background-color:#fdf2d8;background-image:linear-gradient(90deg,#fff8e9 0%,#fff4d9dd 48%,#fff0d400 100%),radial-gradient(circle at 82% 55%,#d88a28 0 9%,transparent 10%),linear-gradient(120deg,#fff5df,#e5f2d6 60%,#f8d69b);color:#0a2b64;box-shadow:0 2px 8px #0b2c5b21;border:1px solid #d4e1ef}.banner:before,.banner:after{display:none}.btxt{max-width:62%}.btxt .eyebrow{color:#0a54bd;font-size:14px;letter-spacing:1px}.btxt h2{font-size:clamp(30px,4vw,55px);line-height:1.08;color:#b70e14;text-shadow:none;font-weight:1000;margin:12px 0}.btxt p{color:#0a2c64;font-size:20px;font-weight:900}.cta{background:#ed151d;color:#fff;padding:10px 24px;font-size:19px}.spices{font-size:clamp(65px,10vw,125px);filter:drop-shadow(0 8px 5px #43260a55)}
+.service-strip{display:grid;grid-template-columns:repeat(4,1fr);background:#f1f7ff;border:1px solid #d9e6f7;border-radius:13px;margin:10px 0 17px;padding:10px 0}.service-strip>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-right:1px solid #cbdcf2;font-size:17px;font-weight:900;text-align:center}.service-strip>div:last-child{border:0}.service-strip b{font-size:31px;color:#0865e9}.heading{margin:12px 0 10px}.heading h2{background:linear-gradient(90deg,#0865e9,#0645ad);color:#fff;border-radius:9px;padding:9px 16px;font-size:22px}.heading a{background:transparent;color:#075ed4;padding:8px;font-size:16px}.products{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px}.card{border-radius:12px;padding:8px;box-shadow:0 2px 8px #15345c1a}.pic{height:185px;min-height:185px;background:#fff}.card h3{font-size:17px;min-height:34px}.price{font-size:19px}.buy{background:#0868ed;border-radius:12px;font-size:14px;padding:9px}
+.promo-banner{margin-top:12px;min-height:92px;border-radius:12px;padding:10px 22px;display:flex;align-items:center;justify-content:space-around;gap:12px;background:linear-gradient(100deg,#ffec35,#fff9c3 42%,#e7f89d);border:1px solid #e2c500;color:#123a83;box-shadow:0 2px 8px #193c6618}.promo-banner strong{font-size:clamp(22px,3vw,38px);font-weight:1000}.promo-banner>span:last-child{font-size:20px;font-weight:900;color:#155d12}.promo-stamp{background:#ed171d;color:white;border-radius:50%;width:72px;height:72px;display:grid;place-content:center;text-align:center;font-size:18px;font-weight:1000;line-height:1.05}
+.site-footer{margin-top:12px;border-radius:20px;padding:5px}.footer-frame{border-radius:16px}.footer-main{grid-template-columns:minmax(0,40%) minmax(0,36%) minmax(0,24%);padding:20px 16px 14px}.footer-brand-panel{border-right:2px solid #23a7ff;padding:0 18px 4px 4px}.footer-logo{height:150px;width:min(100%,270px);object-fit:contain}.footer-slogan{font-size:clamp(13px,1.6vw,19px);padding:6px 10px}.footer-about-title{font-size:25px}.footer-about{font-size:17px}.footer-about-en{font-size:15px}.footer-contact-panel{padding:0 18px;border-right:2px solid #23a7ff}.footer-social-panel{padding:0 12px 0 20px}.footer-pill{font-size:clamp(17px,2vw,25px);padding:7px 10px}.contact-row{font-size:17px;gap:12px;margin:12px 0}.contact-icon{width:54px;height:54px;flex-basis:54px;font-size:26px}.footer-social-panel .social-links{display:flex;flex-direction:column;align-items:flex-start;gap:22px;margin-top:25px}.footer-social-panel .social-links a{font-size:16px}.social-icon{width:44px;height:44px;font-size:29px}.footer-copy{padding:10px;font-size:16px}.bottom{min-height:84px;padding:8px 4px calc(7px + env(safe-area-inset-bottom))}.bottom a{font-size:clamp(13px,2vw,20px)}.bottom b{font-size:clamp(27px,4vw,42px)}
+@media(max-width:760px){.welcome-bar{padding:0 10px;font-size:11px;height:34px}.welcome-actions{gap:5px}.welcome-actions button{padding:4px 8px;font-size:11px}.welcome-actions a{font-size:11px;margin-left:0}.shop-header{grid-template-columns:100px minmax(0,1fr) 48px;gap:8px;padding:7px 9px;min-height:72px}.brand-image{width:100px;height:58px}.search input{font-size:13px;padding:10px 42px 10px 10px}.search-button{width:38px;font-size:22px}.header-cart{font-size:22px}.header-cart small{font-size:10px}.main-nav{min-height:42px;border-radius:9px}.main-nav a{font-size:12px;padding:10px 8px}.main-nav .all-categories{min-width:0}.wrap{padding:8px 8px 100px}.home-layout{grid-template-columns:1fr;gap:8px}.category-panel>h3{padding:7px;font-size:15px}.cats{flex-direction:row;overflow-x:auto;gap:5px;padding:7px}.cat{flex:0 0 auto;width:auto;min-width:75px;justify-content:center;flex-direction:column;gap:2px;text-align:center;padding:4px;font-size:10px;border:0}.cat .ico{width:34px;height:34px;flex-basis:34px;font-size:21px}.cat:after{display:none}.banner{min-height:180px;padding:14px;border-radius:10px}.btxt{max-width:68%}.btxt h2{font-size:clamp(22px,6vw,34px)}.btxt p{font-size:13px}.cta{font-size:13px;padding:8px 13px}.spices{font-size:52px}.service-strip{margin:8px 0 12px;padding:7px 0}.service-strip>div{font-size:11px}.service-strip b{font-size:23px}.heading h2{font-size:16px;padding:8px 10px}.heading a{font-size:12px}.products{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}.pic{height:145px;min-height:145px}.card h3{font-size:13px}.price{font-size:16px}.buy{font-size:11px;padding:8px 4px}.promo-banner{min-height:70px;padding:7px;gap:5px}.promo-stamp{width:52px;height:52px;font-size:13px}.promo-banner strong{font-size:17px}.promo-banner>span:last-child{font-size:12px}.footer-main{grid-template-columns:1fr;padding:12px 9px}.footer-brand-panel{border-right:0;border-bottom:1px solid #23a7ff;padding:0 4px 13px}.footer-logo{height:135px;width:min(100%,230px)}.footer-contact-panel{border-right:0;border-bottom:1px solid #23a7ff;padding:13px 5px}.footer-social-panel{padding:13px 5px 5px}.footer-social-panel .social-links{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:12px}.footer-pill{font-size:18px}.contact-row{font-size:14px}.contact-icon{width:44px;height:44px;flex-basis:44px;font-size:22px}.footer-about{font-size:15px}.footer-about-en{font-size:13px}.footer-copy{font-size:12px}.bottom{min-height:70px}.bottom a{font-size:11px}.bottom b{font-size:26px}}
+@media(max-width:380px){.welcome-actions a{display:none}.shop-header{grid-template-columns:82px minmax(0,1fr) 40px}.brand-image{width:82px}.spices{font-size:40px}.promo-banner>span:last-child{display:none}}
+
 </style></head><body>
-<header class="top"><div class="toprow"><span class="menu">☰</span><div class="brand">__BRAND_LOGO__</div><div class="actions"><button id="langToggle" type="button" style="border:1px solid #ffffff99;background:#ffffff18;color:#fff;border-radius:18px;padding:6px 10px;font-weight:800">EN</button><span>⌕</span><a href="/cart" style="color:white;text-decoration:none">🛒</a><span>♙</span></div></div>
-<div class="search"><input id="search" placeholder="পণ্য খুঁজুন..." data-ph-bn="পণ্য খুঁজুন..." data-ph-en="Search products..." oninput="showProducts()"></div></header>
-<main class="wrap">
-<div class="cats" id="categoryFilters">
+<div class="welcome-bar"><span>Welcome to Qayes Online Shop!</span><div class="welcome-actions"><button id="langToggle" type="button">বাংলা</button><button type="button" onclick="applyLang('en')">English</button><a href="/my-orders">♙ My Account</a></div></div>
+<header class="shop-header"><div class="brand">__BRAND_LOGO__</div><div class="search"><input id="search" placeholder="পণ্য খুঁজুন..." data-ph-bn="পণ্য খুঁজুন..." data-ph-en="Search products..." oninput="showProducts()"><span class="search-button">⌕</span></div><a class="header-cart" href="/cart">🛒<small>কার্ট</small></a></header>
+<nav class="main-nav"><a href="#categoryFilters" class="all-categories">☰ &nbsp; সব ক্যাটাগরি</a><a href="/my-orders">▣ &nbsp; আমার অর্ডার</a><a href="#siteFooter">ⓘ &nbsp; আমাদের সম্পর্কে</a></nav>
+<main class="wrap"><div class="home-layout"><aside class="category-panel"><h3>ক্যাটাগরি সমূহ</h3><div class="cats" id="categoryFilters">
 <button class="cat active" data-category="সব" onclick="selectCategory(this)"><span class="ico">▦</span>সব</button>
 <button class="cat" data-category="মসলা" onclick="selectCategory(this)"><span class="ico">🌶️</span>মসলা</button>
 <button class="cat" data-category="মিক্সড ড্রাই ফুড" onclick="selectCategory(this)"><span class="ico">🥜</span>মিক্সড ড্রাই ফুড</button>
@@ -240,11 +283,13 @@ def home():
 <button class="cat" data-category="ফুড আইটেম" onclick="selectCategory(this)"><span class="ico">🍱</span>ফুড আইটেম</button>
 <button class="cat" data-category="মুদি আইটেম" onclick="selectCategory(this)"><span class="ico">🛒</span>মুদি আইটেম</button>
 </div>
+</aside><section class="main-content">
 <section class="banner" __BANNER_STYLE__><div class="btxt"><div class="eyebrow">QAYES ONLINE SHOP</div><h2 data-bn="__BANNER_TITLE_BN__" data-en="__BANNER_TITLE_EN__">__BANNER_TITLE_BN__</h2><p data-bn="__BANNER_TEXT_BN__" data-en="__BANNER_TEXT_EN__">__BANNER_TEXT_BN__</p><a class="cta" href="#products" data-bn="__BANNER_CTA_BN__" data-en="__BANNER_CTA_EN__">__BANNER_CTA_BN__</a></div><div class="spices">🥣🌶️</div></section>
+<div class="service-strip"><div><b>🛡️</b><span>নিরাপদ কেনাকাটা</span></div><div><b>🚚</b><span>দ্রুত ডেলিভারি</span></div><div><b>🎧</b><span>দারুণ সাপোর্ট</span></div><div><b>👍</b><span>সন্তুষ্টি গ্যারান্টি</span></div></div>
 <div class="heading" id="products"><h2 id="productHeading">🔥 সব পণ্য</h2><a href="#products" onclick="selectCategory(document.querySelector('#categoryFilters [data-category=\"সব\"]'))" data-bn="সব দেখুন →" data-en="View All →">সব দেখুন →</a></div>
-<div class="products" id="productsGrid"><div class="empty">পণ্য লোড হচ্ছে...</div></div></main>
+<div class="products" id="productsGrid"><div class="empty">পণ্য লোড হচ্ছে...</div></div><div class="promo-banner"><span class="promo-stamp">১০০%<br>খাঁটি</span><strong>মায়ের হাতের রান্নার মসলা</strong><span>ঘরে আনুন প্রকৃতির স্বাদ</span></div></section></div></main>
 <!--FOOTER_HTML-->
-<nav class="bottom"><a href="/"><b>⌂</b><span data-bn="হোম" data-en="Home">হোম</span></a><a href="#products"><b>▦</b><span data-bn="ক্যাটাগরি" data-en="Categories">ক্যাটাগরি</span></a><a href="#products"><b>◇</b><span data-bn="অফার" data-en="Offers">অফার</span></a><a href="/my-orders"><b>▤</b><span data-bn="আমার অর্ডার" data-en="My Orders">আমার অর্ডার</span></a><a href="/my-orders"><b>♙</b><span data-bn="প্রোফাইল" data-en="Profile">প্রোফাইল</span></a></nav>
+<!--BOTTOM_NAV_HTML-->
 <script>
 let items=[];let activeCategory="সব";
 async function loadProducts(){try{let r=await fetch('/api/v1/products');let d=await r.json();items=d.items||[];showProducts()}catch(e){document.getElementById('productsGrid').innerHTML='<div class="empty">'+(currentLang()==='bn'?'পণ্য লোড করা যায়নি। পরে আবার চেষ্টা করুন।':'Could not load products. Please try again later.')+'</div>'}}
@@ -259,7 +304,7 @@ document.getElementById('langToggle').addEventListener('click',()=>applyLang(cur
 applyLang(currentLang());loadProducts();
 </script></body></html>"""
     return (page.replace("__BRAND_LOGO__", logo_html).replace("__BANNER_STYLE__", banner_style)
-            .replace("<!--FOOTER_HTML-->", footer_html)
+            .replace("<!--FOOTER_HTML-->", footer_html).replace("<!--BOTTOM_NAV_HTML-->", bottom_nav_html)
             .replace("__BANNER_TITLE_BN__", banner_title_bn).replace("__BANNER_TITLE_EN__", banner_title_en)
             .replace("__BANNER_TEXT_BN__", banner_text_bn).replace("__BANNER_TEXT_EN__", banner_text_en)
             .replace("__BANNER_CTA_BN__", banner_cta_bn).replace("__BANNER_CTA_EN__", banner_cta_en))
@@ -477,10 +522,25 @@ def admin():
                     "footer_link3_url": request.form.get("footer_link3_url", "").strip(),
                     "footer_copyright_bn": request.form.get("footer_copyright_bn", "").strip(),
                     "footer_copyright_en": request.form.get("footer_copyright_en", "").strip(),
+                    "footer_slogan_bn": request.form.get("footer_slogan_bn", "").strip(),
+                    "footer_slogan_en": request.form.get("footer_slogan_en", "").strip(),
+                    "footer_facebook_text_bn": request.form.get("footer_facebook_text_bn", "Facebook পেজ").strip(),
+                    "footer_facebook_text_en": request.form.get("footer_facebook_text_en", "Facebook Page").strip(),
+                    "footer_facebook_url": request.form.get("footer_facebook_url", "").strip(),
+                    "footer_youtube_text_bn": request.form.get("footer_youtube_text_bn", "YouTube চ্যানেল").strip(),
+                    "footer_youtube_text_en": request.form.get("footer_youtube_text_en", "YouTube Channel").strip(),
+                    "footer_youtube_url": request.form.get("footer_youtube_url", "").strip(),
+                    "bottom_nav_enabled": "1" if request.form.get("bottom_nav_enabled") else "0",
                     "card_enabled": "1" if request.form.get("card_enabled") else "0",
                     "bkash_enabled": "1" if request.form.get("bkash_enabled") else "0",
                     "nagad_enabled": "1" if request.form.get("nagad_enabled") else "0",
                     "cod_enabled": "1" if request.form.get("cod_enabled") else "0"}
+                for i in range(1, 5):
+                    vals[f"bottom_nav{i}_show"] = "1" if request.form.get(f"bottom_nav{i}_show") else "0"
+                    vals[f"bottom_nav{i}_icon"] = request.form.get(f"bottom_nav{i}_icon", "").strip()
+                    vals[f"bottom_nav{i}_bn"] = request.form.get(f"bottom_nav{i}_bn", "").strip()
+                    vals[f"bottom_nav{i}_en"] = request.form.get(f"bottom_nav{i}_en", "").strip()
+                    vals[f"bottom_nav{i}_url"] = request.form.get(f"bottom_nav{i}_url", "").strip()
                 with db() as c:
                     for k, v in vals.items():
                         c.execute("""INSERT INTO settings(key,value) VALUES(%s,%s)
@@ -570,32 +630,26 @@ button{background:linear-gradient(100deg,#0756a8,#087be1 75%,#ff9800);color:whit
 <p data-bn="ডেলিভারি চার্জ ঠিকানা ও ওজন অনুযায়ী অটোমেটিক হিসাব হবে: ফেনীতে প্রথম ২ কেজি ৮০৳, ফেনীর বাইরে ১২০৳; অতিরিক্ত প্রতি ৫০০ গ্রামে ৫৳।" data-en="Delivery is calculated automatically by address and weight: ৳80 for first 2 kg in Feni, ৳120 outside Feni, plus ৳5 per extra 500 g.">ডেলিভারি চার্জ ঠিকানা ও ওজন অনুযায়ী অটোমেটিক হিসাব হবে: ফেনীতে প্রথম ২ কেজি ৮০৳, ফেনীর বাইরে ১২০৳; অতিরিক্ত প্রতি ৫০০ গ্রামে ৫৳।</p>
 <label>ওয়েবসাইটের লোগো ছবি (আপনার দেওয়া Qayes লোগো)</label><input type="file" name="logo_image" accept="image/png,image/jpeg,image/webp"><small>নতুন লোগো দিলে আগেরটি পরিবর্তন হবে।</small><label>অথবা Logo Image URL</label><input name="logo_url" value="{{s.get('logo_url','')}}" placeholder="https://..."><label>জনপ্রিয় পণ্যের উপরের ব্যানার ছবি</label><input type="file" name="banner_image" accept="image/png,image/jpeg,image/webp"><small>এখান থেকে হোমপেজের ব্যানার পরিবর্তন করতে পারবেন।</small><label>অথবা Banner Image URL</label><input name="banner_url" value="{{s.get('banner_url','')}}" placeholder="https://...">
 <h4>Banner Text / ব্যানারের লেখা</h4>
-<label>বাংলা শিরোনাম</label><textarea name="banner_title_bn" rows="2">{{s.get('banner_title_bn','১০০% খাঁটি,\\nমায়ের হাতের রান্নার মসলা')}}</textarea>
+<label>বাংলা শিরোনাম</label><textarea name="banner_title_bn" rows="2">{{s.get('banner_title_bn','মায়ের হাতের রান্নার মসলা\\n১০০% খাঁটি')}}</textarea>
 <label>English Title</label><textarea name="banner_title_en" rows="2">{{s.get('banner_title_en','100% Pure,\\nHomemade Cooking Spices')}}</textarea>
-<label>বাংলা বিবরণ</label><input name="banner_text_bn" value="{{s.get('banner_text_bn','বিশ্বস্ত পণ্য, সঠিক ওজন, ন্যায্য দাম')}}">
+<label>বাংলা বিবরণ</label><input name="banner_text_bn" value="{{s.get('banner_text_bn','Qayes Online Shop · স্বাদে ও গুণে সেরা')}}">
 <label>English Description</label><input name="banner_text_en" value="{{s.get('banner_text_en','Trusted products, accurate weight, fair prices')}}">
 <label>বাংলা বাটনের লেখা</label><input name="banner_cta_bn" value="{{s.get('banner_cta_bn','এখনই অর্ডার করুন →')}}">
 <label>English Button Text</label><input name="banner_cta_en" value="{{s.get('banner_cta_en','Order Now →')}}">
-<hr><h4>Footer Settings / ওয়েবসাইটের নিচের অংশের লেখা</h4>
-<label>বাংলা পরিচিতি</label><textarea name="footer_about_bn" rows="3">{{s.get('footer_about_bn','বিশ্বস্ত পণ্য, সঠিক ওজন, ন্যায্য দাম। Qayes Online Shop-এ আপনাকে স্বাগতম।')}}</textarea>
-<label>English About Text</label><textarea name="footer_about_en" rows="3">{{s.get('footer_about_en','Trusted products, accurate weight, fair prices. Welcome to Qayes Online Shop.')}}</textarea>
-<div class="grid">
-<div><label>যোগাযোগ শিরোনাম (বাংলা)</label><input name="footer_contact_title_bn" value="{{s.get('footer_contact_title_bn','যোগাযোগ')}}"></div>
-<div><label>Contact Title (English)</label><input name="footer_contact_title_en" value="{{s.get('footer_contact_title_en','Contact Us')}}"></div>
-<div><label>ফোন নম্বর</label><input name="footer_phone" value="{{s.get('footer_phone','')}}"></div>
-<div><label>Email</label><input name="footer_email" value="{{s.get('footer_email','')}}"></div>
-</div>
-<label>ঠিকানা (বাংলা)</label><textarea name="footer_address_bn" rows="2">{{s.get('footer_address_bn','')}}</textarea>
-<label>Address (English)</label><textarea name="footer_address_en" rows="2">{{s.get('footer_address_en','')}}</textarea>
-<div class="grid">
-<div><label>লিংক শিরোনাম (বাংলা)</label><input name="footer_links_title_bn" value="{{s.get('footer_links_title_bn','গুরুত্বপূর্ণ লিংক')}}"></div>
-<div><label>Links Title (English)</label><input name="footer_links_title_en" value="{{s.get('footer_links_title_en','Quick Links')}}"></div>
-</div>
-<h4>Footer Link 1</h4><div class="grid"><div><label>বাংলা লেখা</label><input name="footer_link1_text_bn" value="{{s.get('footer_link1_text_bn','হোম')}}"></div><div><label>English Text</label><input name="footer_link1_text_en" value="{{s.get('footer_link1_text_en','Home')}}"></div></div><label>লিংক URL</label><input name="footer_link1_url" value="{{s.get('footer_link1_url','/')}}">
-<h4>Footer Link 2</h4><div class="grid"><div><label>বাংলা লেখা</label><input name="footer_link2_text_bn" value="{{s.get('footer_link2_text_bn','আমার অর্ডার')}}"></div><div><label>English Text</label><input name="footer_link2_text_en" value="{{s.get('footer_link2_text_en','My Orders')}}"></div></div><label>লিংক URL</label><input name="footer_link2_url" value="{{s.get('footer_link2_url','/my-orders')}}">
-<h4>Footer Link 3 / Facebook</h4><div class="grid"><div><label>বাংলা লেখা</label><input name="footer_link3_text_bn" value="{{s.get('footer_link3_text_bn','Facebook পেজ')}}"></div><div><label>English Text</label><input name="footer_link3_text_en" value="{{s.get('footer_link3_text_en','Facebook Page')}}"></div></div><label>লিংক URL</label><input name="footer_link3_url" value="{{s.get('footer_link3_url','https://www.facebook.com/qayesonlineshop')}}">
-<label>কপিরাইট লেখা (বাংলা)</label><input name="footer_copyright_bn" value="{{s.get('footer_copyright_bn','© Qayes Online Shop · আপনার আস্থাই আমাদের অঙ্গীকার')}}">
-<label>Copyright Text (English)</label><input name="footer_copyright_en" value="{{s.get('footer_copyright_en','© Qayes Online Shop · Your trust is our promise')}}">
+<hr><h4>Footer Settings / ফুটার সেটিংস</h4>
+<label>দোকানের পরিচিতি (বাংলা)</label><textarea name="footer_about_bn" rows="3">{{s.get('footer_about_bn','বিশ্বস্ত পণ্য, সঠিক ওজন ও ন্যায্য দামে কেনাকাটার ঠিকানা।')}}</textarea>
+<label>Shop Introduction (English)</label><textarea name="footer_about_en" rows="3">{{s.get('footer_about_en','Your trusted online shopping destination for quality products and fair prices.')}}</textarea>
+<div class="grid"><div><label>হলুদ স্লোগান (বাংলা)</label><input name="footer_slogan_bn" value="{{s.get('footer_slogan_bn','কোয়ালিটি পণ্য, সঠিক ওজন, ন্যায্য দাম')}}"></div><div><label>Slogan (English)</label><input name="footer_slogan_en" value="{{s.get('footer_slogan_en','Quality products, accurate weight, fair prices')}}"></div></div>
+<div class="grid"><div><label>যোগাযোগ শিরোনাম (বাংলা)</label><input name="footer_contact_title_bn" value="{{s.get('footer_contact_title_bn','যোগাযোগ করুন')}}"></div><div><label>Contact Heading (English)</label><input name="footer_contact_title_en" value="{{s.get('footer_contact_title_en','Contact Us')}}"></div><div><label>ফোন নম্বর</label><input name="footer_phone" value="{{s.get('footer_phone','')}}"></div><div><label>Email</label><input name="footer_email" value="{{s.get('footer_email','')}}"></div></div>
+<label>ঠিকানা (বাংলা)</label><textarea name="footer_address_bn" rows="2">{{s.get('footer_address_bn','')}}</textarea><label>Address (English)</label><textarea name="footer_address_en" rows="2">{{s.get('footer_address_en','')}}</textarea>
+<div class="grid"><div><label>গুরুত্বপূর্ণ লিংক শিরোনাম (বাংলা)</label><input name="footer_links_title_bn" value="{{s.get('footer_links_title_bn','গুরুত্বপূর্ণ লিংক')}}"></div><div><label>Important Links Heading (English)</label><input name="footer_links_title_en" value="{{s.get('footer_links_title_en','Important Links')}}"></div></div>
+<h4>Facebook Link</h4><div class="grid"><div><label>বাংলা নাম</label><input name="footer_facebook_text_bn" value="{{s.get('footer_facebook_text_bn','Facebook পেজ')}}"></div><div><label>English Name</label><input name="footer_facebook_text_en" value="{{s.get('footer_facebook_text_en','Facebook Page')}}"></div></div><label>Facebook URL</label><input name="footer_facebook_url" value="{{s.get('footer_facebook_url','https://www.facebook.com/qayesonlineshop')}}">
+<h4>YouTube Link</h4><div class="grid"><div><label>বাংলা নাম</label><input name="footer_youtube_text_bn" value="{{s.get('footer_youtube_text_bn','YouTube চ্যানেল')}}"></div><div><label>English Name</label><input name="footer_youtube_text_en" value="{{s.get('footer_youtube_text_en','YouTube Channel')}}"></div></div><label>YouTube URL</label><input name="footer_youtube_url" value="{{s.get('footer_youtube_url','')}}">
+<label>কপিরাইট লেখা (বাংলা)</label><input name="footer_copyright_bn" value="{{s.get('footer_copyright_bn','© Qayes Online Shop · আপনার আস্থাই আমাদের অঙ্গীকার')}}"><label>Copyright Text (English)</label><input name="footer_copyright_en" value="{{s.get('footer_copyright_en','© Qayes Online Shop · Your trust is our promise')}}">
+<hr><h4>Bottom Navigation / নিচের মেনু</h4><label class="check"><input type="checkbox" name="bottom_nav_enabled" {% if s.get('bottom_nav_enabled','1')=='1' %}checked{% endif %}> নিচের মেনু দেখাবেন</label>
+{% for i, bn, en, icon, url in [(1,'হোম','Home','⌂','/'),(2,'ক্যাটাগরি','Categories','▦','/#categoryFilters'),(3,'কার্ট','Cart','🛒','/cart'),(4,'আমার অ্যাকাউন্ট','My Account','♙','/my-orders')] %}
+<div class="box" style="padding:12px;margin:10px 0;background:#f7faff"><label class="check"><input type="checkbox" name="bottom_nav{{i}}_show" {% if s.get('bottom_nav' ~ i ~ '_show','1')=='1' %}checked{% endif %}> মেনু {{i}} দেখাবেন</label><div class="grid"><div><label>আইকন</label><input name="bottom_nav{{i}}_icon" value="{{s.get('bottom_nav' ~ i ~ '_icon',icon)}}"></div><div><label>বাংলা নাম</label><input name="bottom_nav{{i}}_bn" value="{{s.get('bottom_nav' ~ i ~ '_bn',bn)}}"></div><div><label>English Name</label><input name="bottom_nav{{i}}_en" value="{{s.get('bottom_nav' ~ i ~ '_en',en)}}"></div><div><label>লিংক URL</label><input name="bottom_nav{{i}}_url" value="{{s.get('bottom_nav' ~ i ~ '_url',url)}}"></div></div></div>
+{% endfor %}
 <div class="grid">
 <label class="check"><input type="checkbox" name="card_enabled" {% if s.get('card_enabled','1')=='1' %}checked{% endif %}> Card</label>
 <label class="check"><input type="checkbox" name="bkash_enabled" {% if s.get('bkash_enabled','1')=='1' %}checked{% endif %}> bKash</label>
