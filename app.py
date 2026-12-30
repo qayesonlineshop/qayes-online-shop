@@ -1105,7 +1105,7 @@ def qayes_dynamic_footer(response):
         s = settings()
         if s.get("footer_enabled", "1") != "1": footer = ""
         else:
-            parts = ['<footer id="qayes-footer" style="text-align:center;padding:28px 12px;color:#68758a;font-size:17px;line-height:1.9;font-weight:500">© Qayes Online Shop']
+            parts = ['<style>#qayes-footer{font-size:25px!important;line-height:1.8!important;font-weight:700!important;color:#334155!important}#qayes-footer a{font-size:inherit!important;font-weight:700!important;color:#0756a8!important;text-decoration:underline!important}@media(max-width:600px){#qayes-footer{font-size:22px!important}}</style><footer id="qayes-footer" style="text-align:center;padding:30px 12px;color:#334155;font-size:25px;line-height:1.8;font-weight:700">© Qayes Online Shop']
             fb = html.escape(s.get("footer_facebook", ""), quote=True)
             if fb.startswith(("https://", "http://")): parts.append(f'<br><a href="{fb}" target="_blank" rel="noopener noreferrer">Facebook</a>')
             phone = html.escape(s.get("footer_phone", ""))
