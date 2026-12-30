@@ -61,12 +61,7 @@ def init():
         defaults = {
             "shop_name": "Qayes Online Shop", "delivery_charge_bdt": "80",
             "card_enabled": "1", "bkash_enabled": "1",
-            "nagad_enabled": "1", "cod_enabled": "1",
-            "contact_phone": "", "contact_email": "",
-            "contact_facebook": "https://www.facebook.com/qayesonlineshop",
-            "contact_youtube": "", "contact_phone_show": "1",
-            "contact_email_show": "1", "contact_facebook_show": "1",
-            "contact_youtube_show": "1"
+            "nagad_enabled": "1", "cod_enabled": "1"
         }
         for k, v in defaults.items():
             c.execute("""INSERT INTO settings(key,value) VALUES(%s,%s)
@@ -147,7 +142,7 @@ def home():
 .products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{background:white;border:1px solid #dce4f2;border-radius:18px;padding:9px;box-shadow:0 4px 14px #18345b12;min-width:0;position:relative}
 .pic{height:clamp(170px,28vw,260px);min-height:170px;width:100%;background:linear-gradient(145deg,#edf3ff,#fff);border-radius:13px;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:8px}.pic img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain!important;object-position:center center!important;flex:0 1 auto}.fallback{font-size:60px;color:#b6c9e4}
 .flag{position:absolute;top:17px;left:13px;background:linear-gradient(90deg,#075de1,#08a8ff);color:white;padding:6px 12px;border-radius:5px 16px 5px 5px;font-weight:bold;font-size:12px}.heart{position:absolute;right:16px;top:14px;font-size:25px;color:#08234e}
-.card h3{font-size:15px;margin:10px 5px 6px;min-height:34px}.description{font-size:12px;line-height:1.55;color:#64748b;margin:0 5px 9px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.meta{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:0 5px 8px}.price{font-size:22px;color:#f16b13;font-weight:900}.unit{font-size:11px;color:#69758a}.stock{font-size:11px;background:#e2f9e9;color:#087b31;border-radius:20px;padding:5px 8px;white-space:nowrap}
+.product-detail-link{display:block;color:inherit;text-decoration:none}.product-detail-link:focus-visible{outline:2px solid #0877d8;border-radius:12px}.card h3{font-size:15px;margin:10px 5px 6px;min-height:34px}.description{font-size:12px;line-height:1.55;color:#64748b;margin:0 5px 9px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.meta{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:0 5px 8px}.price{font-size:22px;color:#f16b13;font-weight:900}.unit{font-size:11px;color:#69758a}.stock{font-size:11px;background:#e2f9e9;color:#087b31;border-radius:20px;padding:5px 8px;white-space:nowrap}
 .buy{display:block;text-align:center;text-decoration:none;color:#fff;font-weight:bold;padding:12px 7px;border-radius:25px;background:linear-gradient(100deg,#0756a8,#087be1,#ff9a00);font-size:14px}
 .empty{grid-column:1/-1;text-align:center;background:white;border-radius:15px;padding:35px;color:#68758a}
 .bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -4px 18px #17345b17;display:flex;justify-content:space-around;padding:9px 3px calc(8px + env(safe-area-inset-bottom));z-index:5}.bottom a{text-decoration:none;color:#09275b;text-align:center;font-weight:bold;font-size:12px;flex:1}.bottom b{display:block;font-size:25px;color:#075ec3;margin-bottom:2px}
@@ -195,8 +190,6 @@ footer{text-align:center;color:#8793a6;font-size:11px;padding:25px}
 <div class="cats" id="categoryFilters">
 <button class="cat active" data-category="সব" onclick="selectCategory(this)"><span class="ico">▦</span>সব</button>
 <button class="cat" data-category="মসলা" onclick="selectCategory(this)"><span class="ico">🌶️</span>মসলা</button>
-<button class="cat" data-category="ফুড আইটেম" onclick="selectCategory(this)"><span class="ico">🍱</span>ফুড আইটেম</button>
-<button class="cat" data-category="মুদি আইটেম" onclick="selectCategory(this)"><span class="ico">🛒</span>মুদি আইটেম</button>
 <button class="cat" data-category="মিক্সড ড্রাই ফুড" onclick="selectCategory(this)"><span class="ico">🥜</span>মিক্সড ড্রাই ফুড</button>
 <button class="cat" data-category="জেন্টস আইটেম" onclick="selectCategory(this)"><span class="ico">👕</span>জেন্টস আইটেম</button>
 <button class="cat" data-category="লেডিস আইটেম" onclick="selectCategory(this)"><span class="ico">👛</span>লেডিস আইটেম</button>
@@ -205,11 +198,13 @@ footer{text-align:center;color:#8793a6;font-size:11px;padding:25px}
 <button class="cat" data-category="খেলনা" onclick="selectCategory(this)"><span class="ico">🧸</span>খেলনা</button>
 <button class="cat" data-category="ইলেকট্রনিক সামগ্রী" onclick="selectCategory(this)"><span class="ico">🎧</span>ইলেকট্রনিক সামগ্রী</button>
 <button class="cat" data-category="মোবাইল সামগ্রী" onclick="selectCategory(this)"><span class="ico">📱</span>মোবাইল সামগ্রী</button>
+<button class="cat" data-category="ফুড আইটেম" onclick="selectCategory(this)"><span class="ico">🍱</span>ফুড আইটেম</button>
+<button class="cat" data-category="মুদি আইটেম" onclick="selectCategory(this)"><span class="ico">🛒</span>মুদি আইটেম</button>
 </div>
 <section class="banner" __BANNER_STYLE__><div class="btxt"><div class="eyebrow">QAYES ONLINE SHOP</div><h2 data-bn="__BANNER_TITLE_BN__" data-en="__BANNER_TITLE_EN__">__BANNER_TITLE_BN__</h2><p data-bn="__BANNER_TEXT_BN__" data-en="__BANNER_TEXT_EN__">__BANNER_TEXT_BN__</p><a class="cta" href="#products" data-bn="__BANNER_CTA_BN__" data-en="__BANNER_CTA_EN__">__BANNER_CTA_BN__</a></div><div class="spices">🥣🌶️</div></section>
 <div class="heading" id="products"><h2 id="productHeading">🔥 সব পণ্য</h2><a href="#products" onclick="selectCategory(document.querySelector('#categoryFilters [data-category=\"সব\"]'))" data-bn="সব দেখুন →" data-en="View All →">সব দেখুন →</a></div>
 <div class="products" id="productsGrid"><div class="empty">পণ্য লোড হচ্ছে...</div></div></main>
-<footer><div data-bn="© Qayes Online Shop · আপনার আস্থাই আমাদের অঙ্গীকার" data-en="© Qayes Online Shop · Your trust is our promise">© Qayes Online Shop · আপনার আস্থাই আমাদের অঙ্গীকার</div><div class="contact-links">__CONTACT_LINKS__</div></footer>
+<footer data-bn="© Qayes Online Shop · আপনার আস্থাই আমাদের অঙ্গীকার" data-en="© Qayes Online Shop · Your trust is our promise">© Qayes Online Shop · আপনার আস্থাই আমাদের অঙ্গীকার<br><a href="https://www.facebook.com/qayesonlineshop" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;color:inherit;text-decoration:none;font-weight:600"><span aria-hidden="true">📘</span><span data-bn="আমাদের Facebook পেজ" data-en="Our Facebook Page">আমাদের Facebook পেজ</span></a></footer>
 <nav class="bottom"><a href="/"><b>⌂</b><span data-bn="হোম" data-en="Home">হোম</span></a><a href="#products"><b>▦</b><span data-bn="ক্যাটাগরি" data-en="Categories">ক্যাটাগরি</span></a><a href="#products"><b>◇</b><span data-bn="অফার" data-en="Offers">অফার</span></a><a href="/my-orders"><b>▤</b><span data-bn="আমার অর্ডার" data-en="My Orders">আমার অর্ডার</span></a><a href="/my-orders"><b>♙</b><span data-bn="প্রোফাইল" data-en="Profile">প্রোফাইল</span></a></nav>
 <script>
 let items=[];let activeCategory="সব";
@@ -218,42 +213,16 @@ function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function selectCategory(button){activeCategory=button.dataset.category;document.querySelectorAll('#categoryFilters .cat').forEach(b=>b.classList.toggle('active',b===button));showProducts()}
 function normCategory(v){let x=String(v||'').trim().toLocaleLowerCase('bn-BD').replace(/[\\s_-]+/g,' ');if(['জেমস আইটেম','জেন্টস','জেন্টস আইটেম',"men's items",'mens items'].includes(x))return 'জেন্টস আইটেম';if(['মিক্সড ড্রাই ফুড','মিক্সড ড্রাই ফ্রুটস','ড্রাই ফ্রুটস','mixed dry food','mixed dry fruits','dry fruits'].includes(x))return 'মিক্সড ড্রাই ফুড';if(['food items','food item'].includes(x))return 'ফুড আইটেম';if(['grocery items','grocery item'].includes(x))return 'মুদি আইটেম';return x}
 function showProducts(){let q=document.getElementById('search').value.toLowerCase();document.getElementById('productHeading').textContent=currentLang()==='bn'?(activeCategory==='সব'?'🔥 সব পণ্য':'🛍️ '+(activeCategory==='জেমস আইটেম'?'জেন্টস আইটেম':(activeCategory==='মিক্সড ড্রাই ফুড'?'মিক্সড ড্রাই ফুড':activeCategory))):(activeCategory==='সব'?'🔥 All Products':'🛍️ '+({'মসলা':'Spices','মিক্সড ড্রাই ফুড':'Mixed Dry Food','জেমস আইটেম':"Men's Items",'জেন্টস আইটেম':"Men's Items",'লেডিস আইটেম':"Women's Items",'বিউটি আইটেম':'Beauty Items','বেবি আইটেম':'Baby Items','খেলনা':'Toys','ইলেকট্রনিক সামগ্রী':'Electronics','মোবাইল সামগ্রী':'Mobile Accessories','ফুড আইটেম':'Food Items','মুদি আইটেম':'Grocery Items'}[activeCategory]||activeCategory));let wanted=normCategory(activeCategory);let a=items.filter(p=>{let matchesSearch=(p.name||'').toLowerCase().includes(q)||(p.name_en||'').toLowerCase().includes(q)||(p.category||'').toLowerCase().includes(q);let matchesCategory=activeCategory==='সব'||normCategory(p.category)===wanted;return matchesSearch&&matchesCategory});let grid=document.getElementById('productsGrid');
-grid.innerHTML=a.length?a.map((p,i)=>`<article class="card"><span class="flag">${currentLang()==='bn'?(i===0?'বেস্ট সেলার':'জনপ্রিয়'):(i===0?'Best Seller':'Popular')}</span><span class="heart">♡</span><a class="product-detail-link" href="/product/${p.id}" aria-label="${esc(p.name)}"><div class="pic">${p.image_url?`<img src="${esc(p.image_url)}" onerror="this.remove();this.parentElement.insertAdjacentHTML('beforeend','<span class=fallback>✿</span>')">`:'<span class="fallback">✿</span>'}</div></a><a class="product-detail-link" href="/product/${p.id}"><h3>${esc(currentLang()==='en'?(p.name_en||p.name):p.name)}</h3></a>${(currentLang()==='en'?(p.description_en||p.description):p.description)?'<p class="description">'+esc(currentLang()==='en'?(p.description_en||p.description):p.description)+'</p>':''}<div class="meta"><span><span class="price">৳${Number(p.price_bdt||0).toFixed(0)}</span><span class="unit"> / ${p.unit_type==="piece"?(currentLang()==="bn"?"পিস":"pcs"):(currentLang()==="bn"?"কেজি":"kg")}</span></span><span class="stock">✓ ${p.unit_type==="piece"?Number(p.stock||0)+(currentLang()==="bn"?" পিস স্টক":" pcs in stock"):Number(p.stock_kg??p.stock??0).toFixed(2)+(currentLang()==="bn"?" কেজি স্টক":" kg in stock")}</span></div><a class="buy" href="/cart/add/${p.id}">🛒 ${currentLang()==="bn"?"অর্ডার করুন":"Order Now"}</a></article>`).join(''):'<div class="empty">কোনো পণ্য পাওয়া যায়নি।</div>'}
+grid.innerHTML=a.length?a.map((p,i)=>`<article class="card"><span class="flag">${currentLang()==='bn'?(i===0?'বেস্ট সেলার':'জনপ্রিয়'):(i===0?'Best Seller':'Popular')}</span><span class="heart">♡</span><a class="product-detail-link" href="/product/${p.id}" aria-label="${esc(currentLang()==='en'?(p.name_en||p.name):p.name)}"><div class="pic">${p.image_url?`<img src="${esc(p.image_url)}" onerror="this.remove();this.parentElement.insertAdjacentHTML('beforeend','<span class=fallback>✿</span>')">`:'<span class="fallback">✿</span>'}</div><h3>${esc(currentLang()==='en'?(p.name_en||p.name):p.name)}</h3></a>${(currentLang()==='en'?(p.description_en||p.description):p.description)?'<p class="description">'+esc(currentLang()==='en'?(p.description_en||p.description):p.description)+'</p>':''}<div class="meta"><span><span class="price">৳${Number(p.price_bdt||0).toFixed(0)}</span><span class="unit"> / ${p.unit_type==="piece"?(currentLang()==="bn"?"পিস":"pcs"):(currentLang()==="bn"?"কেজি":"kg")}</span></span><span class="stock">✓ ${p.unit_type==="piece"?Number(p.stock||0)+(currentLang()==="bn"?" পিস স্টক":" pcs in stock"):Number(p.stock_kg??p.stock??0).toFixed(2)+(currentLang()==="bn"?" কেজি স্টক":" kg in stock")}</span></div><a class="buy" href="/cart/add/${p.id}">🛒 ${currentLang()==="bn"?"অর্ডার করুন":"Order Now"}</a></article>`).join(''):'<div class="empty">কোনো পণ্য পাওয়া যায়নি।</div>'}
 function currentLang(){return localStorage.getItem('qayes_lang')||'bn'}
 function applyLang(lang){localStorage.setItem('qayes_lang',lang);document.documentElement.lang=lang;document.querySelectorAll('[data-bn][data-en]').forEach(el=>{el.innerHTML=el.dataset[lang]});let search=document.getElementById('search');if(search)search.placeholder=search.dataset['ph'+(lang==='bn'?'Bn':'En')];document.querySelectorAll('#categoryFilters .cat').forEach(b=>{let label=b.dataset.labelEn||b.textContent.trim();let raw=b.dataset.category||'সব';let bn=raw==='জেমস আইটেম'?'জেন্টস আইটেম':(raw==='মিক্সড ড্রাই ফুড'?'মিক্সড ড্রাই ফুড':raw);let en=b.dataset.labelEn||({'সব':'All','মসলা':'Spices','মিক্সড ড্রাই ফুড':'Dry Fruits','জেন্টস আইটেম':"Men's Items",'জেমস আইটেম':"Men's Items",'লেডিস আইটেম':"Women's Items",'বিউটি আইটেম':'Beauty Items','বেবি আইটেম':'Baby Items','খেলনা':'Toys','ইলেকট্রনিক সামগ্রী':'Electronics','মোবাইল সামগ্রী':'Mobile Accessories','ফুড আইটেম':'Food Items','মুদি আইটেম':'Grocery Items'}[bn]||bn);let icon=b.querySelector('.ico');b.innerHTML='';if(icon)b.appendChild(icon);b.append(document.createTextNode(lang==='bn'?bn:en));});let t=document.getElementById('langToggle');if(t)t.textContent=lang==='bn'?'EN':'বাংলা';showProducts()}
 document.getElementById('langToggle').addEventListener('click',()=>applyLang(currentLang()==='bn'?'en':'bn'));
 applyLang(currentLang());loadProducts();
 </script></body></html>"""
-    contact_items = []
-    contact_fields = [("contact_phone", "contact_phone_show", "☎", "tel:"), ("contact_email", "contact_email_show", "✉", "mailto:"), ("contact_facebook", "contact_facebook_show", "📘", ""), ("contact_youtube", "contact_youtube_show", "▶", "")]
-    for field, visible_key, icon, prefix in contact_fields:
-        value = str(shop_settings.get(field, "")).strip()
-        if value and shop_settings.get(visible_key, "1") == "1":
-            safe_value = html.escape(value, quote=True)
-            href = safe_value if prefix == "" else prefix + safe_value
-            label = html.escape(value)
-            contact_items.append(f'<a href="{href}" target="_blank" rel="noopener noreferrer">{icon} {label}</a>')
-    contact_links = " · ".join(contact_items)
-    return (page.replace("__CONTACT_LINKS__", contact_links).replace("__BRAND_LOGO__", logo_html).replace("__BANNER_STYLE__", banner_style)
+    return (page.replace("__BRAND_LOGO__", logo_html).replace("__BANNER_STYLE__", banner_style)
             .replace("__BANNER_TITLE_BN__", banner_title_bn).replace("__BANNER_TITLE_EN__", banner_title_en)
             .replace("__BANNER_TEXT_BN__", banner_text_bn).replace("__BANNER_TEXT_EN__", banner_text_en)
             .replace("__BANNER_CTA_BN__", banner_cta_bn).replace("__BANNER_CTA_EN__", banner_cta_en))
-
-
-@app.get("/product/<int:pid>")
-def product_detail(pid):
-    with db() as c:
-        p = c.execute("SELECT * FROM products WHERE id=%s AND active=1", (pid,)).fetchone()
-    if not p:
-        return "পণ্যটি পাওয়া যায়নি।", 404
-    name = html.escape(str(p.get("name") or ""))
-    name_en = html.escape(str(p.get("name_en") or p.get("name") or ""))
-    description = html.escape(str(p.get("description") or "")).replace("\n", "<br>")
-    description_en = html.escape(str(p.get("description_en") or p.get("description") or "")).replace("\n", "<br>")
-    image = html.escape(str(p.get("image_url") or ""), quote=True)
-    unit = "পিস" if p.get("unit_type") == "piece" else "কেজি"
-    price = html.escape(str(p.get("price_bdt") or 0))
-    return render_template_string("""<!doctype html><html lang=bn><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>{{name}} — Qayes Online Shop</title><style>body{margin:0;background:#f3f6fb;font-family:Arial,'Noto Sans Bengali',sans-serif;color:#14284a}.wrap{max-width:850px;margin:24px auto;padding:16px}.panel{background:#fff;border-radius:18px;padding:20px;box-shadow:0 8px 25px #14284a12}.photo{width:100%;height:360px;object-fit:contain;background:#f8fafc;border-radius:12px}.price{font-size:24px;color:#087344;font-weight:bold}.desc{line-height:1.8;white-space:normal}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.actions a{padding:13px 18px;border-radius:10px;background:#0757a9;color:white;text-decoration:none;font-weight:bold}.actions a.back{background:#e8eef7;color:#17345d}@media(max-width:600px){.wrap{margin:8px auto;padding:10px}.panel{padding:14px}.photo{height:270px}}</style><main class=wrap><div class=panel><a href=/ class=back>← দোকানে ফিরে যান</a>{% if image %}<img class=photo src="{{image}}" alt="{{name}}">{% endif %}<h1>{{name}}</h1>{% if name_en %}<p>{{name_en}}</p>{% endif %}<div class=price>৳{{price}} / {{unit}}</div>{% if description %}<h3>পণ্যের বিস্তারিত</h3><p class=desc>{{description|safe}}</p>{% endif %}{% if description_en %}<h3>Product details</h3><p class=desc>{{description_en|safe}}</p>{% endif %}<div class=actions><a href="/cart/add/{{pid}}">🛒 অর্ডার করুন</a><a class=back href=/>ফিরে যান</a></div></div></main></html>""", name=name, name_en=name_en, description=description, description_en=description_en, image=image, unit=unit, price=price, pid=pid)
 
 
 @app.get("/uploads/<path:filename>")
@@ -450,15 +419,7 @@ def admin():
                     "card_enabled": "1" if request.form.get("card_enabled") else "0",
                     "bkash_enabled": "1" if request.form.get("bkash_enabled") else "0",
                     "nagad_enabled": "1" if request.form.get("nagad_enabled") else "0",
-                    "cod_enabled": "1" if request.form.get("cod_enabled") else "0",
-                    "contact_phone": request.form.get("contact_phone", "").strip(),
-                    "contact_email": request.form.get("contact_email", "").strip(),
-                    "contact_facebook": request.form.get("contact_facebook", "").strip(),
-                    "contact_youtube": request.form.get("contact_youtube", "").strip(),
-                    "contact_phone_show": "1" if request.form.get("contact_phone_show") else "0",
-                    "contact_email_show": "1" if request.form.get("contact_email_show") else "0",
-                    "contact_facebook_show": "1" if request.form.get("contact_facebook_show") else "0",
-                    "contact_youtube_show": "1" if request.form.get("contact_youtube_show") else "0"}
+                    "cod_enabled": "1" if request.form.get("cod_enabled") else "0"}
                 with db() as c:
                     for k, v in vals.items():
                         c.execute("""INSERT INTO settings(key,value) VALUES(%s,%s)
@@ -554,11 +515,6 @@ button{background:linear-gradient(100deg,#0756a8,#087be1 75%,#ff9800);color:whit
 <label>English Description</label><input name="banner_text_en" value="{{s.get('banner_text_en','Trusted products, accurate weight, fair prices')}}">
 <label>বাংলা বাটনের লেখা</label><input name="banner_cta_bn" value="{{s.get('banner_cta_bn','এখনই অর্ডার করুন →')}}">
 <label>English Button Text</label><input name="banner_cta_en" value="{{s.get('banner_cta_en','Order Now →')}}">
-<h4>Footer Contact / নিচের যোগাযোগের তথ্য</h4>
-<label>মোবাইল নম্বর</label><input name="contact_phone" value="{{s.get('contact_phone','')}}" placeholder="01XXXXXXXXX"><label class="check"><input type="checkbox" name="contact_phone_show" {% if s.get('contact_phone_show','1')=='1' %}checked{% endif %}> ফোন নম্বর দেখাবেন</label>
-<label>ইমেইল</label><input name="contact_email" value="{{s.get('contact_email','')}}" placeholder="example@email.com"><label class="check"><input type="checkbox" name="contact_email_show" {% if s.get('contact_email_show','1')=='1' %}checked{% endif %}> ইমেইল দেখাবেন</label>
-<label>Facebook লিংক</label><input name="contact_facebook" value="{{s.get('contact_facebook','')}}"><label class="check"><input type="checkbox" name="contact_facebook_show" {% if s.get('contact_facebook_show','1')=='1' %}checked{% endif %}> Facebook দেখাবেন</label>
-<label>YouTube লিংক</label><input name="contact_youtube" value="{{s.get('contact_youtube','')}}"><label class="check"><input type="checkbox" name="contact_youtube_show" {% if s.get('contact_youtube_show','1')=='1' %}checked{% endif %}> YouTube দেখাবেন</label>
 <div class="grid">
 <label class="check"><input type="checkbox" name="card_enabled" {% if s.get('card_enabled','1')=='1' %}checked{% endif %}> Card</label>
 <label class="check"><input type="checkbox" name="bkash_enabled" {% if s.get('bkash_enabled','1')=='1' %}checked{% endif %}> bKash</label>
@@ -569,7 +525,7 @@ button{background:linear-gradient(100deg,#0756a8,#087be1 75%,#ff9800);color:whit
 <div class="box"><h3 data-bn="নতুন পণ্য যোগ করুন" data-en="Add New Product">Add New Product</h3><form method="post" enctype="multipart/form-data">
 <input type="hidden" name="admin_key" value="{{key}}"><label data-bn="পণ্যের বাংলা নাম" data-en="Product name (Bangla)">পণ্যের বাংলা নাম</label><input name="name" required>
 <label data-bn="পণ্যের English নাম" data-en="Product name (English)">পণ্যের English নাম</label><input name="name_en">
-<label data-bn="ক্যাটাগরি" data-en="Category">ক্যাটাগরি</label><select name="category"><option value="">ক্যাটাগরি নির্বাচন করুন</option><option>মসলা</option><option>ফুড আইটেম</option><option>মুদি আইটেম</option><option>মিক্সড ড্রাই ফুড</option><option>জেন্টস আইটেম</option><option>লেডিস আইটেম</option><option>বিউটি আইটেম</option><option>বেবি আইটেম</option><option>খেলনা</option><option>ইলেকট্রনিক সামগ্রী</option><option>মোবাইল সামগ্রী</option></select><label data-bn="বাংলা বিবরণ" data-en="Description (Bangla)">বাংলা বিবরণ</label><textarea name="description"></textarea>
+<label data-bn="ক্যাটাগরি" data-en="Category">ক্যাটাগরি</label><select name="category"><option value="">ক্যাটাগরি নির্বাচন করুন</option><option>মসলা</option><option>মিক্সড ড্রাই ফুড</option><option>জেন্টস আইটেম</option><option>লেডিস আইটেম</option><option>বিউটি আইটেম</option><option>বেবি আইটেম</option><option>খেলনা</option><option>ইলেকট্রনিক সামগ্রী</option><option>মোবাইল সামগ্রী</option><option>ফুড আইটেম</option><option>মুদি আইটেম</option></select><label data-bn="বাংলা বিবরণ" data-en="Description (Bangla)">বাংলা বিবরণ</label><textarea name="description"></textarea>
 <label data-bn="English বিবরণ" data-en="Description (English)">English বিবরণ</label><textarea name="description_en"></textarea>
 <label>বিক্রির ধরন</label><select name="unit_type" id="newUnit" onchange="unitLabels()"><option value="kg">কেজি</option><option value="piece">পিস</option></select>
 <label>প্রতি পিসের ওজন (কেজি) — পিস পণ্য হলে দিন (যেমন ০.২০০ = ২০০ গ্রাম)</label><input name="weight_per_piece_kg" type="number" min="0.001" step="0.001" value="0.200"><div class="grid"><div><label id="newPriceLabel">প্রতি কেজির দাম (টাকা)</label><input name="price_bdt" type="number" min="0" step="0.01" required></div>
@@ -583,11 +539,12 @@ button{background:linear-gradient(100deg,#0756a8,#087be1 75%,#ff9800);color:whit
 <div class="admin-category-filter"><label for="adminCategoryFilter">ক্যাটাগরি অনুযায়ী পণ্য দেখুন / Filter products by category</label>
 <select id="adminCategoryFilter" onchange="filterAdminProducts()">
 <option value="">সব ক্যাটাগরি / All Categories</option>
-<option value="মসলা">মসলা</option><option value="ফুড আইটেম">ফুড আইটেম</option><option value="মুদি আইটেম">মুদি আইটেম</option><option value="মিক্সড ড্রাই ফুড">মিক্সড ড্রাই ফুড</option>
+<option value="মসলা">মসলা</option><option value="মিক্সড ড্রাই ফুড">মিক্সড ড্রাই ফুড</option>
 <option value="জেন্টস আইটেম">জেন্টস আইটেম</option><option value="লেডিস আইটেম">লেডিস আইটেম</option>
 <option value="বিউটি আইটেম">বিউটি আইটেম</option><option value="বেবি আইটেম">বেবি আইটেম</option>
 <option value="খেলনা">খেলনা</option><option value="ইলেকট্রনিক সামগ্রী">ইলেকট্রনিক সামগ্রী</option>
-<option value="মোবাইল সামগ্রী">মোবাইল সামগ্রী</option>
+<option value="মোবাইল সামগ্রী">মোবাইল সামগ্রী</option><option value="ফুড আইটেম">ফুড আইটেম</option>
+<option value="মুদি আইটেম">মুদি আইটেম</option>
 </select><p class="small" id="adminFilterCount">সব পণ্য দেখানো হচ্ছে।</p></div>
 {% for p in rows %}<div class="item" data-category="{{p['category'] or ''}}">
 {% if p['image_url'] %}<img src="{{p['image_url']}}"><br>{% endif %}
@@ -596,7 +553,7 @@ button{background:linear-gradient(100deg,#0756a8,#087be1 75%,#ff9800);color:whit
 <input type="hidden" name="admin_key" value="{{key}}">
 <label data-bn="পণ্যের বাংলা নাম" data-en="Product name (Bangla)">পণ্যের বাংলা নাম</label><input name="name" value="{{p['name']}}" required>
 <label data-bn="পণ্যের English নাম" data-en="Product name (English)">পণ্যের English নাম</label><input name="name_en" value="{{p['name_en'] or ''}}">
-<label>ক্যাটাগরি</label><select name="category"><option value="{{p['category'] or ''}}">বর্তমান: {{p['category'] or 'নির্বাচন করুন'}}</option><option>মসলা</option><option>ফুড আইটেম</option><option>মুদি আইটেম</option><option>মিক্সড ড্রাই ফুড</option><option>জেন্টস আইটেম</option><option>লেডিস আইটেম</option><option>বিউটি আইটেম</option><option>বেবি আইটেম</option><option>খেলনা</option><option>ইলেকট্রনিক সামগ্রী</option><option>মোবাইল সামগ্রী</option></select>
+<label>ক্যাটাগরি</label><select name="category"><option value="{{p['category'] or ''}}">বর্তমান: {{p['category'] or 'নির্বাচন করুন'}}</option><option>মসলা</option><option>মিক্সড ড্রাই ফুড</option><option>জেন্টস আইটেম</option><option>লেডিস আইটেম</option><option>বিউটি আইটেম</option><option>বেবি আইটেম</option><option>খেলনা</option><option>ইলেকট্রনিক সামগ্রী</option><option>মোবাইল সামগ্রী</option><option>ফুড আইটেম</option><option>মুদি আইটেম</option></select>
 <label data-bn="বাংলা বিবরণ" data-en="Description (Bangla)">বাংলা বিবরণ</label><textarea name="description">{{p['description'] or ''}}</textarea>
 <label data-bn="English বিবরণ" data-en="Description (English)">English বিবরণ</label><textarea name="description_en">{{p['description_en'] or ''}}</textarea>
 <label>বিক্রির ধরন</label><select name="unit_type" onchange="this.form.querySelector('[name=stock]').step=this.value==='kg'?'0.05':'1';this.form.querySelector('[data-stock-label]').textContent=this.value==='kg'?'স্টক (কেজি)':'স্টক (পিস)';"><option value="kg" {% if p['unit_type']=='kg' %}selected{% endif %}>কেজি</option><option value="piece" {% if p['unit_type']=='piece' %}selected{% endif %}>পিস</option></select>
@@ -773,6 +730,37 @@ def _delivery_area_from_district(district_name):
     if name:
         return "outside"
     raise ValueError("জেলা নির্বাচন করুন।")
+
+
+@app.route("/product/<int:pid>", methods=["GET", "POST"])
+def product_detail(pid):
+    with db() as c:
+        p = c.execute("SELECT * FROM products WHERE id=%s AND active=1", (pid,)).fetchone()
+    if not p:
+        return "পণ্য পাওয়া যায়নি। <a href='/'>দোকানে ফিরে যান</a>", 404
+
+    unit = p.get("unit_type") or "kg"
+    stock_value = p.get("stock_kg") if unit == "kg" and p.get("stock_kg") is not None else p.get("stock") or 0
+    stock = Decimal(str(stock_value))
+    default_qty = "0.05" if unit == "kg" else "1"
+    error = ""
+
+    if request.method == "POST":
+        try:
+            qty = Decimal(request.form.get("quantity", "0"))
+            step = Decimal("0.05") if unit == "kg" else Decimal("1")
+            cart = _cart_data()
+            existing = Decimal(cart.get(str(pid), "0"))
+            if qty <= 0 or qty % step or existing + qty > stock:
+                raise ValueError()
+            cart[str(pid)] = str(existing + qty)
+            session["cart"] = cart
+            return redirect(url_for("cart_view"))
+        except (InvalidOperation, ValueError):
+            error = "পরিমাণ সঠিক নয় অথবা পর্যাপ্ত স্টক নেই।"
+
+    return render_template_string(r'''<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{p.name}} — Qayes Online Shop</title>
+<style>*{box-sizing:border-box}body{margin:0;padding:16px;background:#f3f6fc;color:#14284b;font-family:Arial,'Noto Sans Bengali',sans-serif}.wrap{max-width:900px;margin:18px auto;background:#fff;padding:20px;border-radius:18px;box-shadow:0 5px 20px #12345b12}.back{color:#0756a8;text-decoration:none;font-weight:bold}.product{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:18px}.photo{min-height:300px;background:#f5f8fd;border-radius:14px;display:flex;align-items:center;justify-content:center;padding:12px}.photo img{width:100%;height:100%;max-height:440px;object-fit:contain}.info h1{margin:4px 0 12px;font-size:clamp(23px,4vw,34px)}.price{font-size:28px;font-weight:900;color:#ed7015}.stock{color:#087b31;background:#e7f8ed;padding:7px 11px;border-radius:20px;display:inline-block;margin:10px 0}.desc{line-height:1.8;white-space:pre-wrap;color:#53627a}.qty{width:100%;padding:13px;border:1px solid #ccd7e6;border-radius:9px;font-size:17px;margin:8px 0}.buy{width:100%;padding:14px;border:0;border-radius:10px;background:linear-gradient(100deg,#0756a8,#087be1,#ff9000);color:white;font-size:16px;font-weight:bold;margin-top:8px;cursor:pointer}.error{color:#b42318}@media(max-width:650px){.product{grid-template-columns:1fr;gap:14px}.photo{min-height:240px}.wrap{padding:15px;margin:5px auto}}</style></head><body><main class="wrap"><a class="back" href="/">← দোকানে ফিরে যান</a><div class="product"><div class="photo">{% if p.image_url %}<img src="{{p.image_url}}" alt="{{p.name}}">{% else %}<span style="font-size:90px;color:#b6c9e4">✿</span>{% endif %}</div><section class="info"><h1>{{p.name}}</h1>{% if p.name_en %}<p>{{p.name_en}}</p>{% endif %}<div class="price">৳{{p.price_bdt}} / {{'কেজি' if unit=='kg' else 'পিস'}}</div><div class="stock">স্টকে আছে: {{stock}} {{'কেজি' if unit=='kg' else 'পিস'}}</div>{% if p.description %}<h3>পণ্যের বিবরণ</h3><div class="desc">{{p.description}}</div>{% endif %}{% if p.description_en %}<h3>Product Description</h3><div class="desc">{{p.description_en}}</div>{% endif %}{% if error %}<p class="error">{{error}}</p>{% endif %}<form method="post"><label for="quantity">{{'কত কেজি/গ্রাম নিতে চান?' if unit=='kg' else 'কত পিস নিতে চান?'}}</label><input class="qty" id="quantity" name="quantity" type="number" min="{{'0.05' if unit=='kg' else '1'}}" max="{{stock}}" step="{{'0.05' if unit=='kg' else '1'}}" value="{{default_qty}}" required>{% if unit=='kg' %}<small>০.০৫ কেজি = ৫০ গ্রাম · ০.১০ কেজি = ১০০ গ্রাম · ০.২৫ কেজি = ২৫০ গ্রাম · ০.৫০ কেজি = ৫০০ গ্রাম</small>{% endif %}<button class="buy" type="submit">🛒 কার্টে যোগ করুন</button></form></section></div></main></body></html>''', p=p, unit=unit, stock=stock, error=error, default_qty=default_qty)
 
 
 @app.route("/cart/add/<int:pid>", methods=["GET", "POST"])
