@@ -40,25 +40,20 @@ jobs:
 
       
       
+      
       - name: Extract Android project
         run: |
           mkdir -p extracted
           unzip -o "qayes_android_build_ready_package(2).zip" -d extracted
 
-          echo "Searching SplashScreen references..."
-          grep -RIn "postSplashScreenTheme" extracted || true
+          XML="extracted/qayes_android_app/app/src/main/res/values-v31/styles.xml"
 
-          echo "Fixing incorrect attribute references..."
-          find extracted -type f -name '*.xml' -exec sed -i \
-            's/attr\/postSplashScreenTheme/postSplashScreenTheme/g' {} +
+          echo "Fixing SplashScreen theme..."
+          sed -i 's/name="android:postSplashScreenTheme"/name="postSplashScreenTheme"/g' "$XML"
 
-          echo "Verifying correction..."
-          if grep -RIn "attr/postSplashScreenTheme" extracted; then
-            echo "ERROR: Incorrect reference still exists."
-            exit 1
-          fi
+          echo "Checking result:"
+          grep -n "postSplashScreenTheme" "$XML"
 
-          echo "SplashScreen reference check completed."
 
       
 
